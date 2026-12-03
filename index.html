@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#080b12">
+    <meta name="description" content="Explore the Arc Raiders crafting tree. Find what an item needs and what you can make with it.">
+    <title>Crafty — Arc Raiders crafting companion</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Prompt:wght@600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="static/app.css">
+</head>
+<body>
+    <div class="arc-spectrum-bar" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
+    <div class="page-shell">
+        <header class="topbar">
+            <a class="brand" href="./" aria-label="Crafty home">
+                <span class="brand-mark" aria-hidden="true">
+                    <svg viewBox="0 0 40 40" focusable="false">
+                        <path class="mark-arc" d="M29 10.5a13 13 0 1 0 1 17" />
+                        <path class="mark-crosshair" d="M23 20h11m-5.5-5.5v11" />
+                        <path class="mark-stripe-cyan" d="M5 31 15 21" />
+                        <path class="mark-stripe-green" d="M8 34 18 24" />
+                        <path class="mark-stripe-yellow" d="M11 37 21 27" />
+                        <path class="mark-stripe-red" d="M15 39 24 30" />
+                    </svg>
+                </span>
+                <span class="brand-lockup">
+                    <span class="brand-name">CRAFTY<span class="brand-dot">.</span></span>
+                    <span class="brand-subtitle">ARC RAIDERS // WORKBENCH INDEX</span>
+                </span>
+            </a>
+            <div class="topbar-right">
+                <span class="live-indicator"><span></span> SPERANZA TERMINAL <b>01</b></span>
+                <span class="game-label">ARC RAIDERS <span aria-hidden="true">// TOPSIDE</span></span>
+            </div>
+        </header>
+
+        <main>
+            <section class="intro">
+                <div class="eyebrow"><span class="spectrum-pill" aria-hidden="true"><span></span><span></span><span></span><span></span></span> ARC RAIDERS // SPERANZA WORKBENCH</div>
+                <h1>Every part has<br>a <span>purpose.</span></h1>
+                <p class="intro-copy">Trace the things you need. Find the things you can make.<br class="desktop-break"> Your whole crafting chain, in one place.</p>
+
+                <div class="search-wrap">
+                    <label class="sr-only" for="item-search">Search crafting items</label>
+                    <span class="search-icon" aria-hidden="true">⌕</span>
+                    <input id="item-search" type="search" placeholder="Search an item…" autocomplete="off" spellcheck="false" aria-autocomplete="list" aria-controls="suggestions">
+                    <kbd>/</kbd>
+                    <div class="suggestions" id="suggestions" role="listbox" aria-label="Matching items" hidden></div>
+                </div>
+            </section>
+
+            <section class="workspace" aria-live="polite">
+                <div class="workspace-heading">
+                    <div>
+                        <span class="section-index">01 / ITEM INTEL</span>
+                        <h2 id="view-title">Pick an item to get started</h2>
+                    </div>
+                    <span class="demo-badge"><span></span> COMMUNITY CATALOG</span>
+                </div>
+                <div id="empty-state" class="empty-state">
+                    <div id="status" class="status-message">
+                        <span class="status-icon" aria-hidden="true">⌕</span>
+                        <div><strong>Your next run starts here.</strong><p>Search an item or choose a starting point.</p></div>
+                    </div>
+                    <section id="starter-items" class="starter-items" aria-labelledby="starter-title">
+                        <div class="starter-heading">
+                            <h3 id="starter-title">START WITH AN ITEM</h3>
+                            <p>Popular picks from the catalog</p>
+                        </div>
+                        <div class="starter-list">
+                            <button class="starter-item" type="button" data-item="Mechanical Components"><span class="starter-number">01</span><span class="starter-name">Mechanical Components</span><span class="starter-arrow" aria-hidden="true">↗</span></button>
+                            <button class="starter-item" type="button" data-item="Metal Parts"><span class="starter-number">02</span><span class="starter-name">Metal Parts</span><span class="starter-arrow" aria-hidden="true">↗</span></button>
+                            <button class="starter-item" type="button" data-item="Wires"><span class="starter-number">03</span><span class="starter-name">Wires</span><span class="starter-arrow" aria-hidden="true">↗</span></button>
+                            <button class="starter-item" type="button" data-item="Rubber Parts"><span class="starter-number">04</span><span class="starter-name">Rubber Parts</span><span class="starter-arrow" aria-hidden="true">↗</span></button>
+                            <button class="starter-item" type="button" data-item="Il Toro"><span class="starter-number">05</span><span class="starter-name">Il Toro</span><span class="starter-arrow" aria-hidden="true">↗</span></button>
+                            <button class="starter-item" type="button" data-item="Herbal Bandage"><span class="starter-number">06</span><span class="starter-name">Herbal Bandage</span><span class="starter-arrow" aria-hidden="true">↗</span></button>
+                        </div>
+                    </section>
+                </div>
+                <div id="tree" class="tree-grid" hidden>
+                    <section class="tree-panel ingredients-panel" aria-labelledby="ingredients-title">
+                        <div class="panel-heading">
+                            <span class="panel-icon" aria-hidden="true">↓</span>
+                            <div><h3 id="ingredients-title">DIRECT INGREDIENTS</h3><p>Expand an item to see its crafting chain</p></div>
+                        </div>
+                        <div id="ingredients-tree" class="branch-list"></div>
+                        <p id="no-ingredients" class="empty-branch" hidden>No direct ingredients — this is a raw material.</p>
+                    </section>
+
+                    <div class="focus-column">
+                        <div id="focus-item" class="focus-card" aria-label="Selected item"></div>
+                        <section id="item-upgrades" class="upgrade-card" aria-labelledby="upgrades-title" hidden>
+                            <div class="upgrade-heading">
+                                <span class="upgrade-badge-dot" aria-hidden="true"></span>
+                                <h3 id="upgrades-title">NEEDED FOR UPGRADES</h3>
+                            </div>
+                            <div id="upgrades-list" class="upgrade-list"></div>
+                        </section>
+                    </div>
+
+                    <section class="tree-panel used-panel" aria-labelledby="used-title">
+                        <div class="panel-heading">
+                            <span class="panel-icon" aria-hidden="true">↑</span>
+                            <div><h3 id="used-title">USED TO CRAFT</h3><p>Items that need this</p></div>
+                        </div>
+                        <div id="used-tree" class="branch-list"></div>
+                        <p id="no-uses" class="empty-branch" hidden>No known recipes use this item.</p>
+                    </section>
+                </div>
+                <p class="tree-hint" id="tree-hint" hidden><span>↗</span> Select any item in the tree to make it the center of your search.</p>
+            </section>
+
+            <footer class="footer">
+                <span>BUILT FOR THE FRONTIER <span class="footer-star">✳</span></span>
+                <span>
+                    DATA: <a href="https://github.com/wangyz1999/arcforge" target="_blank" rel="noopener noreferrer">ARC FORGE</a>
+                    / <a href="https://arcraiders.wiki/" target="_blank" rel="noopener noreferrer">ARC RAIDERS WIKI</a>
+                    / <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener noreferrer">CC BY-SA 4.0</a>
+                    <span class="footer-divider">/</span> SNAPSHOT 2026-12-03
+                </span>
+            </footer>
+        </main>
+    </div>
+    <script src="static/app.js" defer></script>
+</body>
+</html>

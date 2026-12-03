@@ -1,0 +1,146 @@
+import xml.etree.ElementTree as ElementTree
+from pathlib import Path
+import unittest
+
+from app import (
+    ITEMS,
+    STARTER_ITEMS,
+    item_details,
+    item_upgrades,
+    rank_items,
+    recipe_options,
+    related_items,
+)
+
+
+class ItemSearchTests(unittest.TestCase):
+    def test_corrects_multiple_spelling_mistakes(self):
+        results = rank_items("mechincal componnts")
+
+        self.assertEqual(results[0]["name"], "Mechanical Components")
+
+    def test_keeps_exact_partial_matches_ahead_of_fuzzy_matches(self):
+        results = rank_items("metal")
+
+        self.assertEqual(results[0]["name"], "Metal Parts")
+
+    def test_returns_no_suggestions_for_unrelated_search(self):
+        self.assertEqual(rank_items("spaceship"), [])
+
+    def test_loads_full_community_catalog(self):
+        self.assertGreaterEqual(len(ITEMS), 590)
+
+    def test_items_receive_original_category_icon_types(self):
+        self.assertEqual(item_details("Il Toro")["icon"], "shotgun")
+        self.assertEqual(item_details("Herbal Bandage")["icon"], "medical")
+        self.assertEqual(item_details("Metal Parts")["icon"], "metal-parts")
+
+    def test_every_catalog_icon_has_an_svg_illustration(self):
+        sprite_path = Path(__file__).resolve().parents[1] / "static" / "icons.svg"
+        root = ElementTree.parse(sprite_path).getroot()
+        symbols = {
+            symbol.get("id")
+            for symbol in root.findall("{http://www.w3.org/2000/svg}symbol")
+        }
+        icon_ids = {"icon-" + item_details(name)["icon"] for name in ITEMS}
+
+        self.assertTrue(icon_ids.issubset(symbols), icon_ids - symbols)
+
+    def test_catalog_recipe_edges_build_both_tree_directions(self):
+        ingredients = related_items("Mechanical Components", "ingredients")
+        self.assertEqual(
+            {(item["name"], item["quantity"]) for item in ingredients},
+            {("Metal Parts", 7), ("Rubber Parts", 3)},
+        )
+
+        used_in = related_items("Metal Parts", "used_in")
+        self.assertIn(
+            ("Mechanical Components", 7),
+            {(item["name"], item["quantity"]) for item in used_in},
+        )
+
+    def test_alternative_recipes_keep_their_ingredient_sets_separate(self):
+        options = recipe_options("Herbal Bandage")
+
+        self.assertEqual(len(options), 2)
+        ingredient_sets = {
+            frozenset((item["name"], item["quantity"]) for item in option["ingredients"])
+            for option in options
+        }
+        self.assertEqual(
+            ingredient_sets,
+            {
+                frozenset({("Durable Cloth", 1), ("Great Mullein", 1)}),
+                frozenset({("Fabric", 14), ("Great Mullein", 1)}),
+            },
+        )
+
+    def test_every_catalog_item_exposes_an_icon_url(self):
+        for name in ITEMS:
+            icon_url = item_details(name)["icon_url"]
+            self.assertIsInstance(icon_url, str, name)
+            self.assertTrue(icon_url.startswith("https://"), f"{name}: {icon_url!r}")
+
+    def test_arc_performance_steel_used_in_silencer_ii_blueprint(self):
+        used_in = related_items("ARC Performance Steel", "used_in")
+        self.assertIn(
+            ("Silencer II Blueprint", 5),
+            {(item["name"], item["quantity"]) for item in used_in},
+        )
+
+        ingredients = related_items("Silencer II Blueprint", "ingredients")
+        self.assertIn(
+            ("ARC Performance Steel", 5),
+            {(item["name"], item["quantity"]) for item in ingredients},
+        )
+
+    def test_starter_items_exist_with_icon_urls(self):
+        self.assertEqual(len(STARTER_ITEMS), 6)
+        for name in STARTER_ITEMS:
+            self.assertIn(name, ITEMS)
+            icon_url = item_details(name)["icon_url"]
+            self.assertIsInstance(icon_url, str, name)
+            self.assertTrue(icon_url.startswith("https://"), f"{name}: {icon_url!r}")
+
+    def test_workshop_and_outpost_upgrades_are_loaded(self):
+        def summary(name):
+            return {(u["kind"], u["label"], u["quantity"]) for u in item_upgrades(name)}
+
+        self.assertEqual(
+            summary("Metal Parts"),
+            {("workshop", "Gunsmith 1", 20), ("workshop", "Refiner 1", 60)},
+        )
+        self.assertIn(("outpost", "Expand Outpost", 3), summary("Steel Cable"))
+        self.assertEqual(
+            summary("Planks"),
+            {
+                ("outpost", "Outpost Unlock (Stage 2)", 3),
+                ("outpost", "Research Station 1", 35),
+            },
+        )
+        self.assertEqual(summary("Emperor Modulator"), {("outpost", "Gunsmith 4", 1)})
+        self.assertEqual(summary("Dog Collar"), {("workshop", "Scrappy 2", 1)})
+
+    def test_blueprint_requirements_expose_blueprint_item_and_unlocks(self):
+        il_toro_options = recipe_options("Il Toro")
+        self.assertEqual(len(il_toro_options), 1)
+        bp = il_toro_options[0]["blueprint"]
+        self.assertEqual(bp["name"], "Il Toro Blueprint")
+        self.assertTrue(bp["icon_url"].startswith("https://"))
+        self.assertEqual(
+            {(child["name"], child["quantity"]) for child in bp["children"]},
+            {("Research Points", 1500), ("Shredder Gyro", 5)},
+        )
+
+        used_in = related_items("Il Toro Blueprint", "used_in")
+        self.assertIn(
+            ("Il Toro", "unlocks"),
+            {(item["name"], item.get("relation")) for item in used_in},
+        )
+
+        mech_options = recipe_options("Mechanical Components")
+        self.assertIsNone(mech_options[0].get("blueprint"))
+
+
+if __name__ == "__main__":
+    unittest.main()
