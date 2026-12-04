@@ -178,6 +178,24 @@ def item_upgrades(item_id):
     return UPGRADES_BY_ITEM.get(item_id, [])
 
 
+def non_ingredient_items():
+    """Return catalog items not used as an ingredient in any other item's recipe."""
+    items = []
+    for name in ITEMS:
+        if any(crafted_item != name for crafted_item, _ in USES.get(name, ())):
+            continue
+        items.append(
+            {
+                **item_details(name),
+                "craftable": name in RECIPES,
+                "upgrade_count": len(UPGRADES_BY_ITEM.get(name, ())),
+                "unlocks_count": len(UNLOCKS_BY_BLUEPRINT.get(name, ())),
+            }
+        )
+    items.sort(key=lambda item: item["name"].casefold())
+    return items
+
+
 def item_icon(category, name):
     normalized = category.casefold()
     if name.casefold() == "metal parts":
@@ -366,6 +384,8 @@ class CraftyHandler(BaseHTTPRequestHandler):
             self.search_items(parse_qs(request.query).get("q", [""])[0])
         elif request.path == "/api/starters":
             self.get_starters()
+        elif request.path == "/api/non-ingredients":
+            self.get_non_ingredients()
         elif request.path == "/api/tree":
             self.get_tree(parse_qs(request.query).get("item", [""])[0])
         else:
@@ -391,6 +411,17 @@ class CraftyHandler(BaseHTTPRequestHandler):
         reload_catalog_if_changed()
         self.send_json(
             {"items": [item_details(name) for name in STARTER_ITEMS if name in ITEMS]}
+        )
+
+    def get_non_ingredients(self):
+        reload_catalog_if_changed()
+        items = non_ingredient_items()
+        self.send_json(
+            {
+                "count": len(items),
+                "total": len(ITEMS),
+                "items": items,
+            }
         )
 
     def get_tree(self, query):

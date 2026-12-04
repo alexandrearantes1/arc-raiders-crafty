@@ -1,12 +1,19 @@
-import xml.etree.ElementTree as ElementTree
-from pathlib import Path
+import json
+import threading
 import unittest
+import urllib.request
+import xml.etree.ElementTree as ElementTree
+from http.server import ThreadingHTTPServer
+from pathlib import Path
 
 from app import (
     ITEMS,
     STARTER_ITEMS,
+    USES,
+    CraftyHandler,
     item_details,
     item_upgrades,
+    non_ingredient_items,
     rank_items,
     recipe_options,
     related_items,
@@ -140,6 +147,47 @@ class ItemSearchTests(unittest.TestCase):
 
         mech_options = recipe_options("Mechanical Components")
         self.assertIsNone(mech_options[0].get("blueprint"))
+
+    def test_non_ingredient_items_excludes_all_recipe_ingredients(self):
+        results = non_ingredient_items()
+        names = [item["name"] for item in results]
+
+        self.assertEqual(names, sorted(names, key=str.casefold))
+        self.assertTrue(set(names).isdisjoint(USES))
+        self.assertEqual(len(results) + len(USES), len(ITEMS))
+
+        for ingredient in ("Metal Parts", "Rubber Parts", "Wires", "Mechanical Components"):
+            self.assertNotIn(ingredient, names)
+
+        by_name = {item["name"]: item for item in results}
+        self.assertTrue(by_name["Il Toro"]["craftable"])
+        self.assertEqual(by_name["Il Toro"]["upgrade_count"], 0)
+        self.assertEqual(by_name["Il Toro"]["unlocks_count"], 0)
+
+        self.assertTrue(by_name["Herbal Bandage"]["craftable"])
+        self.assertFalse(by_name["Dog Collar"]["craftable"])
+        self.assertGreaterEqual(by_name["Dog Collar"]["upgrade_count"], 1)
+
+        self.assertTrue(by_name["Il Toro Blueprint"]["craftable"])
+        self.assertGreaterEqual(by_name["Il Toro Blueprint"]["unlocks_count"], 1)
+
+    def test_non_ingredients_api_endpoint_returns_matching_payload(self):
+        server = ThreadingHTTPServer(("127.0.0.1", 0), CraftyHandler)
+        thread = threading.Thread(target=server.serve_forever, daemon=True)
+        thread.start()
+        try:
+            url = f"http://127.0.0.1:{server.server_port}/api/non-ingredients"
+            with urllib.request.urlopen(url, timeout=5) as response:
+                self.assertEqual(response.status, 200)
+                payload = json.loads(response.read().decode("utf-8"))
+        finally:
+            server.shutdown()
+            server.server_close()
+
+        expected = non_ingredient_items()
+        self.assertEqual(payload["count"], len(payload["items"]))
+        self.assertEqual(payload["total"], len(ITEMS))
+        self.assertEqual(payload["items"], expected)
 
 
 if __name__ == "__main__":

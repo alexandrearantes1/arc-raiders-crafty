@@ -55,10 +55,16 @@
             <section class="workspace" aria-live="polite">
                 <div class="workspace-heading">
                     <div>
-                        <span class="section-index">01 / ITEM INTEL</span>
+                        <span class="section-index" id="section-index">01 / ITEM INTEL</span>
                         <h2 id="view-title">Pick an item to get started</h2>
                     </div>
-                    <span class="demo-badge"><span></span> COMMUNITY CATALOG</span>
+                    <div class="workspace-controls">
+                        <div class="view-switch" role="group" aria-label="Workspace view">
+                            <button id="mode-tree" class="view-switch-btn is-active" type="button" aria-pressed="true">Item tree</button>
+                            <button id="mode-non-ingredients" class="view-switch-btn" type="button" aria-pressed="false">Non-ingredients <span id="non-ingredients-count" class="view-switch-count" hidden></span></button>
+                        </div>
+                        <span class="demo-badge"><span></span> COMMUNITY CATALOG</span>
+                    </div>
                 </div>
                 <div id="empty-state" class="empty-state">
                     <div id="status" class="status-message">
@@ -111,6 +117,43 @@
                     </section>
                 </div>
                 <p class="tree-hint" id="tree-hint" hidden><span>↗</span> Select any item in the tree to make it the center of your search.</p>
+                <section id="non-ingredients-view" class="non-ingredients-view" aria-labelledby="view-title" hidden>
+                    <div class="non-ingredients-toolbar">
+                        <div class="non-ingredients-summary">
+                            <p id="non-ingredients-summary"></p>
+                            <button id="non-ingredients-reset" class="filter-reset-btn" type="button" hidden>Reset filters</button>
+                        </div>
+                        <div class="non-ingredients-filters">
+                            <input id="non-ingredients-filter" type="search" placeholder="Filter by name or category…" autocomplete="off" spellcheck="false" aria-label="Filter non-ingredient items">
+                            <select id="non-ingredients-category" aria-label="Filter by category">
+                                <option value="">All categories</option>
+                            </select>
+                            <select id="non-ingredients-rarity" aria-label="Filter by rarity">
+                                <option value="">All rarities</option>
+                            </select>
+                            <select id="non-ingredients-sort" aria-label="Sort items">
+                                <option value="name">Name (A–Z)</option>
+                                <option value="category">Category</option>
+                                <option value="rarity-desc">Rarity (High–Low)</option>
+                                <option value="rarity-asc">Rarity (Low–High)</option>
+                            </select>
+                        </div>
+                        <div class="non-ingredients-toggles">
+                            <label class="filter-toggle">
+                                <input id="exclude-upgrades" type="checkbox">
+                                <span>Exclude upgrade items</span>
+                                <span id="exclude-upgrades-count" class="toggle-count"></span>
+                            </label>
+                            <label class="filter-toggle">
+                                <input id="exclude-blueprints" type="checkbox">
+                                <span>Exclude blueprints</span>
+                                <span id="exclude-blueprints-count" class="toggle-count"></span>
+                            </label>
+                        </div>
+                    </div>
+                    <div id="non-ingredients-list" class="non-ingredients-grid"></div>
+                    <p id="non-ingredients-empty" class="empty-branch non-ingredients-empty" hidden>No non-ingredient items match the current filters.</p>
+                </section>
             </section>
 
             <footer class="footer">

@@ -14,6 +14,23 @@ const title = document.getElementById("view-title");
 const treeHint = document.getElementById("tree-hint");
 const noIngredients = document.getElementById("no-ingredients");
 const noUses = document.getElementById("no-uses");
+const sectionIndex = document.getElementById("section-index");
+const modeTreeButton = document.getElementById("mode-tree");
+const modeNonIngredientsButton = document.getElementById("mode-non-ingredients");
+const nonIngredientsCount = document.getElementById("non-ingredients-count");
+const nonIngredientsView = document.getElementById("non-ingredients-view");
+const nonIngredientsSummary = document.getElementById("non-ingredients-summary");
+const nonIngredientsReset = document.getElementById("non-ingredients-reset");
+const nonIngredientsFilter = document.getElementById("non-ingredients-filter");
+const nonIngredientsCategory = document.getElementById("non-ingredients-category");
+const nonIngredientsRarity = document.getElementById("non-ingredients-rarity");
+const nonIngredientsSort = document.getElementById("non-ingredients-sort");
+const excludeUpgrades = document.getElementById("exclude-upgrades");
+const excludeUpgradesCount = document.getElementById("exclude-upgrades-count");
+const excludeBlueprints = document.getElementById("exclude-blueprints");
+const excludeBlueprintsCount = document.getElementById("exclude-blueprints-count");
+const nonIngredientsList = document.getElementById("non-ingredients-list");
+const nonIngredientsEmpty = document.getElementById("non-ingredients-empty");
 const svgNamespace = "http://www.w3.org/2000/svg";
 
 const STARTER_ITEMS = [
@@ -25,10 +42,25 @@ const STARTER_ITEMS = [
     "Herbal Bandage",
 ];
 
+const RARITY_ORDER = {
+    common: 1,
+    uncommon: 2,
+    rare: 3,
+    epic: 4,
+    legendary: 5,
+    amplified: 6,
+    unknown: 0,
+};
+
 let searchTimer;
 let activeSuggestion = -1;
 let selectionRequest = 0;
 let catalogPromise = null;
+let currentItemName = null;
+let workspaceMode = "tree";
+let nonIngredientItemsCache = null;
+let totalCatalogCount = 0;
+let nonIngredientsFiltersPopulated = false;
 
 function itemIcon(category, name) {
     const normalized = (category || "").toLowerCase();
@@ -325,6 +357,84 @@ function getStarterItems(index) {
         .map((name) => itemDetails(index, name));
 }
 
+function getNonIngredientItems(index) {
+    const items = [];
+    for (const name of index.items.keys()) {
+        const usedIn = index.uses.get(name) || [];
+        if (usedIn.some(([craftedItem]) => craftedItem !== name)) continue;
+        items.push({
+            ...itemDetails(index, name),
+            craftable: index.recipes.has(name),
+            upgrade_count: (index.upgradesByItem.get(name) || []).length,
+            unlocks_count: (index.unlocksByBlueprint.get(name) || []).length,
+        });
+    }
+    items.sort((a, b) => a.name.toLowerCase().localeCompare(b.name.toLowerCase()));
+    return items;
+}
+
+function hydrateNonIngredientMetadata(index) {
+    nonIngredientItemsCache = getNonIngredientItems(index);
+    totalCatalogCount = index.items.size;
+    if (nonIngredientsCount) {
+        nonIngredientsCount.textContent = String(nonIngredientItemsCache.length);
+        nonIngredientsCount.hidden = false;
+    }
+
+    if (!nonIngredientsFiltersPopulated && nonIngredientsCategory && nonIngredientsRarity) {
+        const categoryCounts = new Map();
+        const rarityCounts = new Map();
+        for (const item of nonIngredientItemsCache) {
+            categoryCounts.set(item.category, (categoryCounts.get(item.category) || 0) + 1);
+            const rarityKey = (item.rarity || "Unknown").toLowerCase();
+            rarityCounts.set(rarityKey, (rarityCounts.get(rarityKey) || 0) + 1);
+        }
+
+        const categories = [...categoryCounts.keys()].sort((a, b) => a.toLowerCase().localeCompare(b.toLowerCase()));
+        for (const category of categories) {
+            const option = document.createElement("option");
+            option.value = category;
+            option.textContent = `${category} (${categoryCounts.get(category)})`;
+            nonIngredientsCategory.append(option);
+        }
+
+        const rarities = [...rarityCounts.keys()].sort(
+            (a, b) => (RARITY_ORDER[a] ?? -1) - (RARITY_ORDER[b] ?? -1) || a.localeCompare(b)
+        );
+        for (const rarityKey of rarities) {
+            const label = rarityKey.charAt(0).toUpperCase() + rarityKey.slice(1);
+            const option = document.createElement("option");
+            option.value = rarityKey;
+            option.textContent = `${label} (${rarityCounts.get(rarityKey)})`;
+            nonIngredientsRarity.append(option);
+        }
+
+        nonIngredientsFiltersPopulated = true;
+    }
+
+    if (excludeUpgradesCount) {
+        const upgradeTotal = nonIngredientItemsCache.filter((item) => item.upgrade_count > 0).length;
+        excludeUpgradesCount.textContent = `(${upgradeTotal})`;
+    }
+    if (excludeBlueprintsCount) {
+        const blueprintTotal = nonIngredientItemsCache.filter((item) => item.unlocks_count > 0).length;
+        excludeBlueprintsCount.textContent = `(${blueprintTotal})`;
+    }
+}
+
+function updateWorkspaceModeButtons(mode) {
+    workspaceMode = mode;
+    const isTree = mode === "tree";
+    if (modeTreeButton) {
+        modeTreeButton.classList.toggle("is-active", isTree);
+        modeTreeButton.setAttribute("aria-pressed", String(isTree));
+    }
+    if (modeNonIngredientsButton) {
+        modeNonIngredientsButton.classList.toggle("is-active", !isTree);
+        modeNonIngredientsButton.setAttribute("aria-pressed", String(!isTree));
+    }
+}
+
 function createSvgIcon(item) {
     const icon = document.createElementNS(svgNamespace, "svg");
     icon.classList.add("item-icon-svg");
@@ -396,6 +506,9 @@ function applyItemTransitionNames() {
 }
 
 function showStatus(heading, message, isError = false, isLoading = false) {
+    updateWorkspaceModeButtons("tree");
+    if (sectionIndex) sectionIndex.textContent = "01 / ITEM INTEL";
+    if (nonIngredientsView) nonIngredientsView.hidden = true;
     emptyState.hidden = false;
     emptyState.classList.toggle("is-status-only", isError || isLoading);
     starterItems.hidden = isError || isLoading;
@@ -552,6 +665,10 @@ function renderUpgrades(upgrades) {
 }
 
 function renderItem(item, data) {
+    currentItemName = item.name;
+    updateWorkspaceModeButtons("tree");
+    if (sectionIndex) sectionIndex.textContent = "01 / ITEM INTEL";
+    if (nonIngredientsView) nonIngredientsView.hidden = true;
     emptyState.hidden = true;
     treeHint.hidden = false;
     tree.hidden = false;
@@ -594,7 +711,8 @@ async function selectItem(name, sourceCard = null) {
     input.value = name;
     suggestions.hidden = true;
     const hasCurrentTree = !tree.hidden;
-    const fromStarterGrid = !hasCurrentTree && !emptyState.hidden && !starterItems.hidden;
+    const fromNonIngredients = Boolean(nonIngredientsView && !nonIngredientsView.hidden);
+    const fromStarterGrid = !hasCurrentTree && !fromNonIngredients && !emptyState.hidden && !starterItems.hidden;
     const matchedStarter = sourceCard || (starterList
         ? [...starterList.querySelectorAll(".starter-item")].find((card) => card.dataset.item === name)
         : null);
@@ -608,7 +726,7 @@ async function selectItem(name, sourceCard = null) {
     }
 
     try {
-        if (!hasCurrentTree && !fromStarterGrid) {
+        if (!hasCurrentTree && !fromStarterGrid && !fromNonIngredients) {
             showStatus("Mapping the crafting chain…", `Looking up ${name}`, false, true);
         }
         const index = await loadCatalog();
@@ -719,11 +837,167 @@ document.addEventListener("click", (event) => {
 });
 
 document.addEventListener("keydown", (event) => {
-    if (event.key === "/" && !["INPUT", "TEXTAREA"].includes(document.activeElement.tagName)) {
+    if (event.key === "/" && !["INPUT", "TEXTAREA", "SELECT"].includes(document.activeElement.tagName)) {
         event.preventDefault();
         input.focus();
     }
 });
+
+function renderNonIngredientsList() {
+    if (!nonIngredientItemsCache || !nonIngredientsList) return;
+    const textFilter = (nonIngredientsFilter ? nonIngredientsFilter.value : "").trim().toLowerCase();
+    const categoryFilter = nonIngredientsCategory ? nonIngredientsCategory.value : "";
+    const rarityFilter = nonIngredientsRarity ? nonIngredientsRarity.value : "";
+    const sortMode = nonIngredientsSort ? nonIngredientsSort.value : "name";
+    const hideUpgrades = Boolean(excludeUpgrades && excludeUpgrades.checked);
+    const hideBlueprints = Boolean(excludeBlueprints && excludeBlueprints.checked);
+
+    const filtered = nonIngredientItemsCache.filter((item) => {
+        if (textFilter) {
+            const nameMatches = item.name.toLowerCase().includes(textFilter);
+            const categoryMatches = item.category.toLowerCase().includes(textFilter);
+            if (!nameMatches && !categoryMatches) return false;
+        }
+        if (categoryFilter && item.category !== categoryFilter) return false;
+        if (rarityFilter && (item.rarity || "Unknown").toLowerCase() !== rarityFilter) return false;
+        if (hideUpgrades && item.upgrade_count > 0) return false;
+        if (hideBlueprints && item.unlocks_count > 0) return false;
+        return true;
+    });
+
+    filtered.sort((a, b) => {
+        if (sortMode === "category") {
+            return a.category.toLowerCase().localeCompare(b.category.toLowerCase())
+                || a.name.toLowerCase().localeCompare(b.name.toLowerCase());
+        }
+        if (sortMode === "rarity-desc") {
+            const diff = (RARITY_ORDER[(b.rarity || "unknown").toLowerCase()] ?? -1)
+                - (RARITY_ORDER[(a.rarity || "unknown").toLowerCase()] ?? -1);
+            return diff || a.name.toLowerCase().localeCompare(b.name.toLowerCase());
+        }
+        if (sortMode === "rarity-asc") {
+            const diff = (RARITY_ORDER[(a.rarity || "unknown").toLowerCase()] ?? -1)
+                - (RARITY_ORDER[(b.rarity || "unknown").toLowerCase()] ?? -1);
+            return diff || a.name.toLowerCase().localeCompare(b.name.toLowerCase());
+        }
+        return a.name.toLowerCase().localeCompare(b.name.toLowerCase());
+    });
+
+    const isFiltered = Boolean(
+        textFilter || categoryFilter || rarityFilter || hideUpgrades || hideBlueprints || sortMode !== "name"
+    );
+    if (nonIngredientsSummary) {
+        nonIngredientsSummary.textContent = isFiltered
+            ? `Showing ${filtered.length} of ${nonIngredientItemsCache.length} non-ingredient items (${totalCatalogCount} total)`
+            : `${filtered.length} items not used as a crafting ingredient (out of ${totalCatalogCount} total)`;
+    }
+    if (nonIngredientsReset) {
+        nonIngredientsReset.hidden = !isFiltered;
+    }
+
+    const fragment = document.createDocumentFragment();
+    for (const item of filtered) {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "non-ing-card";
+        button.dataset.itemName = item.name;
+        button.dataset.rarity = (item.rarity || "unknown").toLowerCase();
+        button.setAttribute("aria-label", `View ${item.name} (${item.rarity || "Unknown"}, ${item.category})`);
+        button.addEventListener("click", () => selectItem(item.name));
+
+        const icon = createItemIcon(item, "non-ing-icon", false);
+
+        const copy = document.createElement("span");
+        copy.className = "non-ing-copy";
+        const name = document.createElement("span");
+        name.className = "non-ing-name";
+        name.textContent = item.name;
+        const meta = document.createElement("span");
+        meta.className = "non-ing-meta";
+        meta.textContent = `${item.category} · ${item.rarity || "Unknown"}`;
+        copy.append(name, meta);
+
+        const right = document.createElement("span");
+        right.className = "non-ing-side";
+        if (item.upgrade_count > 0 || item.unlocks_count > 0) {
+            const badges = document.createElement("span");
+            badges.className = "non-ing-badges";
+            if (item.upgrade_count > 0) {
+                const badge = document.createElement("span");
+                badge.className = "non-ing-badge badge-upgrade";
+                badge.textContent = "UPGRADE";
+                badges.append(badge);
+            }
+            if (item.unlocks_count > 0) {
+                const badge = document.createElement("span");
+                badge.className = "non-ing-badge badge-unlocks";
+                badge.textContent = "UNLOCKS";
+                badges.append(badge);
+            }
+            right.append(badges);
+        }
+
+        const arrow = document.createElement("span");
+        arrow.className = "non-ing-arrow";
+        arrow.setAttribute("aria-hidden", "true");
+        arrow.textContent = "↗";
+        right.append(arrow);
+
+        button.append(icon, copy, right);
+        fragment.append(button);
+    }
+
+    nonIngredientsList.replaceChildren(fragment);
+    if (nonIngredientsEmpty) {
+        nonIngredientsEmpty.hidden = filtered.length > 0;
+    }
+}
+
+async function showNonIngredientsView() {
+    updateWorkspaceModeButtons("non-ingredients");
+    if (sectionIndex) sectionIndex.textContent = "02 / NON-INGREDIENT INDEX";
+    title.textContent = "Non-ingredient items";
+    suggestions.hidden = true;
+    emptyState.hidden = true;
+    tree.hidden = true;
+    treeHint.hidden = true;
+    if (nonIngredientsView) nonIngredientsView.hidden = false;
+
+    try {
+        const index = await loadCatalog();
+        hydrateNonIngredientMetadata(index);
+        if (workspaceMode !== "non-ingredients") return;
+        renderNonIngredientsList();
+    } catch (error) {
+        if (workspaceMode !== "non-ingredients") return;
+        showStatus("Couldn’t load non-ingredient items.", error.message, true);
+    }
+}
+
+function showTreeView() {
+    updateWorkspaceModeButtons("tree");
+    if (nonIngredientsView) nonIngredientsView.hidden = true;
+    if (sectionIndex) sectionIndex.textContent = "01 / ITEM INTEL";
+
+    if (currentItemName) {
+        emptyState.hidden = true;
+        tree.hidden = false;
+        treeHint.hidden = false;
+        title.textContent = currentItemName;
+    } else {
+        tree.hidden = true;
+        treeHint.hidden = true;
+        if (statusMessage.classList.contains("error") || statusMessage.classList.contains("loading")) {
+            showStatus("Your next run starts here.", "Search an item or choose a starting point.");
+        } else {
+            emptyState.hidden = false;
+            emptyState.classList.remove("is-status-only");
+            starterItems.hidden = false;
+            statusMessage.hidden = false;
+        }
+        title.textContent = "Pick an item to get started";
+    }
+}
 
 function renderStarterCards(items) {
     if (!starterList || !items.length) return;
@@ -769,6 +1043,7 @@ function renderStarterCards(items) {
 async function loadStarterItems() {
     try {
         const index = await loadCatalog();
+        hydrateNonIngredientMetadata(index);
         const items = getStarterItems(index);
         if (items.length) {
             renderStarterCards(items);
@@ -776,6 +1051,38 @@ async function loadStarterItems() {
     } catch (error) {
         // Keep the server-rendered starter buttons if hydration fails.
     }
+}
+
+if (modeTreeButton) {
+    modeTreeButton.addEventListener("click", showTreeView);
+}
+if (modeNonIngredientsButton) {
+    modeNonIngredientsButton.addEventListener("click", showNonIngredientsView);
+}
+if (nonIngredientsFilter) {
+    nonIngredientsFilter.addEventListener("input", renderNonIngredientsList);
+}
+for (const control of [
+    nonIngredientsCategory,
+    nonIngredientsRarity,
+    nonIngredientsSort,
+    excludeUpgrades,
+    excludeBlueprints,
+]) {
+    if (control) {
+        control.addEventListener("change", renderNonIngredientsList);
+    }
+}
+if (nonIngredientsReset) {
+    nonIngredientsReset.addEventListener("click", () => {
+        if (nonIngredientsFilter) nonIngredientsFilter.value = "";
+        if (nonIngredientsCategory) nonIngredientsCategory.value = "";
+        if (nonIngredientsRarity) nonIngredientsRarity.value = "";
+        if (nonIngredientsSort) nonIngredientsSort.value = "name";
+        if (excludeUpgrades) excludeUpgrades.checked = false;
+        if (excludeBlueprints) excludeBlueprints.checked = false;
+        renderNonIngredientsList();
+    });
 }
 
 document.querySelectorAll(".starter-item").forEach((button) => {
