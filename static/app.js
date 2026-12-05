@@ -10,6 +10,9 @@ const usedTree = document.getElementById("used-tree");
 const focusItem = document.getElementById("focus-item");
 const itemUpgrades = document.getElementById("item-upgrades");
 const upgradesList = document.getElementById("upgrades-list");
+const workspace = document.querySelector(".workspace");
+const ingredientsPanel = document.querySelector(".ingredients-panel");
+const usedPanel = document.querySelector(".used-panel");
 const title = document.getElementById("view-title");
 const treeHint = document.getElementById("tree-hint");
 const noIngredients = document.getElementById("no-ingredients");
@@ -62,6 +65,7 @@ let activeSuggestion = -1;
 let selectionRequest = 0;
 let catalogPromise = null;
 let currentItemName = null;
+let currentItemData = null;
 let workspaceMode = "tree";
 let nonIngredientItemsCache = null;
 let totalCatalogCount = 0;
@@ -70,6 +74,8 @@ let nonIngredientsFiltered = [];
 let nonIngredientsRenderedCount = 0;
 let nonIngredientsObserver = null;
 let nonIngredientsRenderGen = 0;
+let activeFlightCleanups = [];
+let slideTimer = 0;
 
 function itemIcon(category, name) {
     const normalized = (category || "").toLowerCase();
@@ -456,18 +462,164 @@ function createSvgIcon(item) {
     return icon;
 }
 
-function transitionSlug(name) {
-    return name.toLowerCase().replace(/[^a-z0-9]+/g, "-");
-}
-
 function clearStarterTransitionState() {
     emptyState.removeAttribute("aria-busy");
-    emptyState.style.viewTransitionName = "";
     if (!starterList) return;
     for (const card of starterList.querySelectorAll(".starter-item")) {
         card.classList.remove("is-selecting");
-        card.style.viewTransitionName = "";
     }
+}
+
+function getIconFrame(element) {
+    if (!element) return null;
+    if (element.matches && element.matches(".node-icon, .focus-icon, .starter-icon, .non-ing-icon, .suggestion-icon")) {
+        return element;
+    }
+    return element.querySelector
+        ? element.querySelector(".node-icon, .focus-icon, .starter-icon, .non-ing-icon, .suggestion-icon")
+        : null;
+}
+
+function cancelActiveFlights() {
+    window.clearTimeout(slideTimer);
+    for (const cleanup of activeFlightCleanups.splice(0)) {
+        cleanup();
+    }
+    for (const token of document.querySelectorAll(".flying-token")) {
+        token.remove();
+    }
+    for (const panel of [ingredientsPanel, usedPanel, itemUpgrades]) {
+        if (panel) panel.classList.remove("slide-from-left", "slide-from-right", "slide-up");
+    }
+    if (focusItem) focusItem.classList.remove("has-landed");
+    if (tree) {
+        for (const row of tree.querySelectorAll(".branch-row.has-landed")) {
+            row.classList.remove("has-landed");
+        }
+    }
+}
+
+function captureOutgoingFocus() {
+    if (tree.hidden || !currentItemName || !currentItemData || !focusItem) return null;
+    const icon = focusItem.querySelector(".focus-icon");
+    if (!icon) return null;
+    const rect = icon.getBoundingClientRect();
+    if (rect.width <= 0) return null;
+    return { name: currentItemName, item: currentItemData, rect };
+}
+
+function findDestinationRow(name, preferredContainer) {
+    const matchName = (el) => el.dataset && el.dataset.itemName === name;
+    if (preferredContainer) {
+        const directMatch = [...preferredContainer.querySelectorAll(":scope > .branch-node > .branch-row, .direct-branch-row")].find(matchName);
+        if (directMatch) return directMatch;
+        const containerMatch = [...preferredContainer.querySelectorAll(".branch-row[data-item-name]")].find(matchName);
+        if (containerMatch) return containerMatch;
+    }
+    return [...tree.querySelectorAll(".branch-row[data-item-name]")].find(matchName) || null;
+}
+
+function buildJumpKeyframes(startRect, endRect, baseSize = 64, options = {}) {
+    const { arcScale = 1 } = options;
+    const s0 = startRect.width / baseSize;
+    const s1 = endRect.width / baseSize;
+    const sx = startRect.left + (startRect.width - baseSize) / 2;
+    const sy = startRect.top + (startRect.height - baseSize) / 2;
+    const ex = endRect.left + (endRect.width - baseSize) / 2;
+    const ey = endRect.top + (endRect.height - baseSize) / 2;
+    const dx = ex - sx;
+    const dy = ey - sy;
+    const dist = Math.hypot(dx, dy);
+    const arcHeight = Math.min(84, Math.max(30, dist * 0.25)) * arcScale;
+    const dir = Math.abs(dx) > 12 ? Math.sign(dx) : 0;
+    const peakScale = Math.max(s0, s1) * 1.15;
+
+    const steps = 20;
+    const keyframes = [];
+    for (let i = 0; i <= steps; i++) {
+        const t = i / steps;
+        let x;
+        let y;
+        let scale;
+        let rot;
+        let shadowLift;
+
+        if (t <= 0.84) {
+            const u = t / 0.84;
+            const easeX = u < 0.5
+                ? 4 * u * u * u
+                : 1 - Math.pow(-2 * u + 2, 3) / 2;
+            const arcFactor = Math.sin(Math.PI * u);
+            x = sx + dx * easeX;
+            y = sy + dy * u - 4 * u * (1 - u) * arcHeight;
+            const baseScale = s0 + (s1 - s0) * easeX;
+            scale = baseScale + (peakScale - baseScale) * Math.pow(arcFactor, 1.3);
+            rot = dir * 5.5 * Math.sin(Math.PI * Math.min(1, u * 1.15));
+            shadowLift = arcFactor;
+        } else {
+            const v = (t - 0.84) / 0.16;
+            x = ex;
+            y = ey;
+            scale = s1 * (1 + Math.sin(v * Math.PI * 1.5) * (1 - v) * 0.08);
+            rot = 0;
+            shadowLift = 0;
+        }
+
+        keyframes.push({
+            offset: t,
+            transform: `translate3d(${x.toFixed(2)}px, ${y.toFixed(2)}px, 0) scale(${scale.toFixed(4)}) rotate(${rot.toFixed(2)}deg)`,
+            boxShadow: `0 ${Math.round(4 + shadowLift * 18)}px ${Math.round(12 + shadowLift * 28)}px rgba(0, 0, 0, ${(0.35 + shadowLift * 0.35).toFixed(2)}), 0 0 ${Math.round(10 + shadowLift * 20)}px rgba(24, 216, 245, ${(0.14 + shadowLift * 0.24).toFixed(2)})`,
+        });
+    }
+
+    const duration = Math.round(Math.min(580, Math.max(410, 330 + dist * 0.36)));
+    return { keyframes, duration };
+}
+
+function launchJumpFlight({ item, startRect, destIcon, destCard, delay = 0, arcScale = 1 }) {
+    if (!startRect || !destIcon || startRect.width <= 0) return;
+    const endRect = destIcon.getBoundingClientRect();
+    if (endRect.width <= 0 || endRect.bottom < -80 || endRect.top > window.innerHeight + 80) return;
+    if (Math.hypot(endRect.left - startRect.left, endRect.top - startRect.top) < 8) return;
+
+    const baseSize = 64;
+    const token = createItemIcon(item, "flying-token", true);
+    document.body.append(token);
+    destIcon.style.visibility = "hidden";
+
+    if (typeof token.animate !== "function") {
+        destIcon.style.visibility = "";
+        token.remove();
+        return;
+    }
+
+    const { keyframes, duration } = buildJumpKeyframes(startRect, endRect, baseSize, { arcScale });
+    const animation = token.animate(keyframes, {
+        duration,
+        delay,
+        easing: "linear",
+        fill: "both",
+    });
+
+    let cleaned = false;
+    let landingTimer = 0;
+    const cleanup = (landed = false) => {
+        if (cleaned) return;
+        cleaned = true;
+        animation.cancel();
+        destIcon.style.visibility = "";
+        token.remove();
+        if (landed && destCard) {
+            destCard.classList.add("has-landed");
+            landingTimer = window.setTimeout(() => destCard.classList.remove("has-landed"), 440);
+        } else {
+            window.clearTimeout(landingTimer);
+        }
+    };
+
+    animation.onfinish = () => cleanup(true);
+    animation.oncancel = () => cleanup(false);
+    activeFlightCleanups.push(() => cleanup(false));
 }
 
 function createItemIcon(item, className, eager = false) {
@@ -495,26 +647,8 @@ function createItemIcon(item, className, eager = false) {
     return frame;
 }
 
-function applyItemTransitionNames() {
-    if (starterList) {
-        for (const card of starterList.querySelectorAll(".starter-item")) {
-            card.style.viewTransitionName = "";
-        }
-    }
-    const items = [...tree.querySelectorAll("[data-item-name]")];
-    const counts = new Map();
-    for (const element of items) {
-        const name = element.dataset.itemName;
-        counts.set(name, (counts.get(name) || 0) + 1);
-    }
-    for (const element of items) {
-        const name = element.dataset.itemName;
-        const transitionName = transitionSlug(name);
-        element.style.viewTransitionName = counts.get(name) === 1 ? `item-${transitionName}` : "none";
-    }
-}
-
 function showStatus(heading, message, isError = false, isLoading = false) {
+    cancelActiveFlights();
     teardownNonIngredientsObserver();
     updateWorkspaceModeButtons("tree");
     if (sectionIndex) sectionIndex.textContent = "01 / ITEM INTEL";
@@ -558,7 +692,7 @@ function renderNode(node, parent, includeChildren = true, directBadge = "DIRECT"
         ariaLabel = `View ${node.name}, quantity ${node.quantity}`;
     }
     button.setAttribute("aria-label", ariaLabel);
-    button.addEventListener("click", () => selectItem(node.name));
+    button.addEventListener("click", () => selectItem(node.name, button));
 
     const icon = createItemIcon(node, "node-icon");
     const copy = document.createElement("span");
@@ -676,6 +810,7 @@ function renderUpgrades(upgrades) {
 
 function renderItem(item, data) {
     currentItemName = item.name;
+    currentItemData = item;
     teardownNonIngredientsObserver();
     updateWorkspaceModeButtons("tree");
     if (sectionIndex) sectionIndex.textContent = "01 / ITEM INTEL";
@@ -714,19 +849,36 @@ function renderItem(item, data) {
             ? "No crafting recipes use this item — needed for upgrades."
             : "No known recipes use this item.";
     }
-    applyItemTransitionNames();
 }
 
-async function selectItem(name, sourceCard = null) {
+async function selectItem(name, sourceEl = null) {
     const requestId = ++selectionRequest;
+    cancelActiveFlights();
     input.value = name;
     suggestions.hidden = true;
     const hasCurrentTree = !tree.hidden;
     const fromNonIngredients = Boolean(nonIngredientsView && !nonIngredientsView.hidden);
     const fromStarterGrid = !hasCurrentTree && !fromNonIngredients && !emptyState.hidden && !starterItems.hidden;
-    const matchedStarter = sourceCard || (starterList
-        ? [...starterList.querySelectorAll(".starter-item")].find((card) => card.dataset.item === name)
-        : null);
+    const matchedStarter = sourceEl && sourceEl.classList && sourceEl.classList.contains("starter-item")
+        ? sourceEl
+        : (starterList
+            ? [...starterList.querySelectorAll(".starter-item")].find((card) => card.dataset.item === name)
+            : null);
+
+    const sourceNode = sourceEl || (fromStarterGrid ? matchedStarter : null);
+    const sourceIcon = getIconFrame(sourceNode);
+    let sourceRect = sourceIcon ? sourceIcon.getBoundingClientRect() : null;
+    if (sourceRect && (sourceRect.width <= 0 || sourceRect.bottom < -80 || sourceRect.top > window.innerHeight + 80)) {
+        sourceRect = null;
+    }
+
+    let jumpDirection = 0;
+    if (sourceNode && sourceNode.closest) {
+        if (sourceNode.closest(".ingredients-panel")) jumpDirection = 1;
+        else if (sourceNode.closest(".used-panel")) jumpDirection = -1;
+    }
+
+    const outgoingFocus = hasCurrentTree ? captureOutgoingFocus() : null;
 
     if (hasCurrentTree) {
         tree.setAttribute("aria-busy", "true");
@@ -744,33 +896,70 @@ async function selectItem(name, sourceCard = null) {
         const data = getTreeData(index, name);
         if (requestId !== selectionRequest) return;
 
-        const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-        const canAnimate = (hasCurrentTree || fromStarterGrid) && Boolean(document.startViewTransition) && !prefersReducedMotion;
+        clearStarterTransitionState();
+        renderItem(data.item, data);
+        tree.removeAttribute("aria-busy");
 
-        if (fromStarterGrid && canAnimate && matchedStarter) {
-            for (const card of starterList.querySelectorAll(".starter-item")) {
-                card.style.viewTransitionName = "";
+        if (fromNonIngredients && workspace) {
+            const wsRect = workspace.getBoundingClientRect();
+            if (wsRect.top < 0) {
+                window.scrollTo({ top: Math.max(0, window.scrollY + wsRect.top - 18), behavior: "auto" });
             }
-            matchedStarter.style.viewTransitionName = `item-${transitionSlug(data.item.name)}`;
-            emptyState.style.viewTransitionName = "empty-state";
+            if (sourceRect) {
+                const clampedTop = Math.min(window.innerHeight - 80, Math.max(20, sourceRect.top));
+                sourceRect = {
+                    left: sourceRect.left,
+                    top: clampedTop,
+                    width: sourceRect.width,
+                    height: sourceRect.height,
+                    right: sourceRect.left + sourceRect.width,
+                    bottom: clampedTop + sourceRect.height,
+                };
+            }
         }
 
-        const update = () => {
-            clearStarterTransitionState();
-            renderItem(data.item, data);
-            tree.removeAttribute("aria-busy");
-            if (!canAnimate && !prefersReducedMotion) {
-                tree.classList.remove("tree-entering");
-                void tree.offsetWidth;
-                tree.classList.add("tree-entering");
-                window.setTimeout(() => tree.classList.remove("tree-entering"), 480);
+        const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        if (!prefersReducedMotion) {
+            const destFocusIcon = focusItem.querySelector(".focus-icon");
+            if (sourceRect && destFocusIcon) {
+                launchJumpFlight({
+                    item: data.item,
+                    startRect: sourceRect,
+                    destIcon: destFocusIcon,
+                    destCard: focusItem,
+                    delay: 0,
+                    arcScale: 1,
+                });
             }
-        };
 
-        if (canAnimate) {
-            document.startViewTransition(update);
-        } else {
-            update();
+            if (outgoingFocus && outgoingFocus.name !== data.item.name) {
+                const preferredPanel = jumpDirection === 1
+                    ? usedTree
+                    : jumpDirection === -1
+                        ? ingredientsTree
+                        : null;
+                const destRow = findDestinationRow(outgoingFocus.name, preferredPanel);
+                const destRowIcon = destRow ? getIconFrame(destRow) : null;
+                if (destRowIcon) {
+                    launchJumpFlight({
+                        item: outgoingFocus.item,
+                        startRect: outgoingFocus.rect,
+                        destIcon: destRowIcon,
+                        destCard: destRow,
+                        delay: 35,
+                        arcScale: 0.78,
+                    });
+                }
+            }
+
+            if (ingredientsPanel) ingredientsPanel.classList.add("slide-from-left");
+            if (usedPanel) usedPanel.classList.add("slide-from-right");
+            if (itemUpgrades && !itemUpgrades.hidden) itemUpgrades.classList.add("slide-up");
+            slideTimer = window.setTimeout(() => {
+                for (const panel of [ingredientsPanel, usedPanel, itemUpgrades]) {
+                    if (panel) panel.classList.remove("slide-from-left", "slide-from-right", "slide-up");
+                }
+            }, 340);
         }
     } catch (error) {
         if (requestId !== selectionRequest) return;
@@ -799,7 +988,7 @@ function renderSuggestions(items) {
         category.textContent = item.category;
         info.append(icon, name);
         option.append(info, category);
-        option.addEventListener("click", () => selectItem(item.name));
+        option.addEventListener("click", () => selectItem(item.name, option));
         suggestions.append(option);
     }
     suggestions.hidden = items.length === 0;
@@ -861,7 +1050,7 @@ function createNonIngredientCard(item) {
     button.dataset.itemName = item.name;
     button.dataset.rarity = (item.rarity || "unknown").toLowerCase();
     button.setAttribute("aria-label", `View ${item.name} (${item.rarity || "Unknown"}, ${item.category})`);
-    button.addEventListener("click", () => selectItem(item.name));
+    button.addEventListener("click", () => selectItem(item.name, button));
 
     const icon = createItemIcon(item, "non-ing-icon", false);
 
@@ -1066,6 +1255,7 @@ function renderNonIngredientsList() {
 }
 
 async function showNonIngredientsView() {
+    cancelActiveFlights();
     updateWorkspaceModeButtons("non-ingredients");
     if (sectionIndex) sectionIndex.textContent = "02 / NON-INGREDIENT INDEX";
     title.textContent = "Non-ingredient items";
@@ -1087,6 +1277,7 @@ async function showNonIngredientsView() {
 }
 
 function showTreeView() {
+    cancelActiveFlights();
     teardownNonIngredientsObserver();
     updateWorkspaceModeButtons("tree");
     if (nonIngredientsView) nonIngredientsView.hidden = true;

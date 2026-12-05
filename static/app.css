@@ -458,13 +458,13 @@ h1 span { color: var(--arc-cyan); text-shadow: 0 0 28px rgba(24, 216, 245, 0.22)
 .suggestion-icon { flex-basis: 32px; width: 32px; height: 32px; }
 .item-icon-img, .item-icon-svg { display: block; width: 100%; height: 100%; min-width: 0; min-height: 0; max-width: 100%; max-height: 100%; object-fit: contain; }
 
-.node-icon[data-rarity="common"], .focus-icon[data-rarity="common"], .suggestion-icon[data-rarity="common"], .starter-icon[data-rarity="common"], .non-ing-icon[data-rarity="common"], .non-ing-card[data-rarity="common"] { --item-rarity: #9aa4b2; }
-.node-icon[data-rarity="uncommon"], .focus-icon[data-rarity="uncommon"], .suggestion-icon[data-rarity="uncommon"], .starter-icon[data-rarity="uncommon"], .non-ing-icon[data-rarity="uncommon"], .non-ing-card[data-rarity="uncommon"] { --item-rarity: #41eb6a; }
-.node-icon[data-rarity="rare"], .focus-icon[data-rarity="rare"], .suggestion-icon[data-rarity="rare"], .starter-icon[data-rarity="rare"], .non-ing-icon[data-rarity="rare"], .non-ing-card[data-rarity="rare"] { --item-rarity: #1ecbfc; }
-.node-icon[data-rarity="epic"], .focus-icon[data-rarity="epic"], .suggestion-icon[data-rarity="epic"], .starter-icon[data-rarity="epic"], .non-ing-icon[data-rarity="epic"], .non-ing-card[data-rarity="epic"] { --item-rarity: #d8299b; }
-.node-icon[data-rarity="legendary"], .focus-icon[data-rarity="legendary"], .suggestion-icon[data-rarity="legendary"], .starter-icon[data-rarity="legendary"], .non-ing-icon[data-rarity="legendary"], .non-ing-card[data-rarity="legendary"] { --item-rarity: #fbc700; }
-.node-icon[data-rarity="amplified"], .focus-icon[data-rarity="amplified"], .suggestion-icon[data-rarity="amplified"], .starter-icon[data-rarity="amplified"], .non-ing-icon[data-rarity="amplified"], .non-ing-card[data-rarity="amplified"] { --item-rarity: #e88629; }
-.node-icon[data-rarity="unknown"], .focus-icon[data-rarity="unknown"], .suggestion-icon[data-rarity="unknown"], .starter-icon[data-rarity="unknown"], .non-ing-icon[data-rarity="unknown"], .non-ing-card[data-rarity="unknown"] { --item-rarity: #8896ab; }
+.node-icon[data-rarity="common"], .focus-icon[data-rarity="common"], .suggestion-icon[data-rarity="common"], .starter-icon[data-rarity="common"], .non-ing-icon[data-rarity="common"], .non-ing-card[data-rarity="common"], .flying-token[data-rarity="common"] { --item-rarity: #9aa4b2; }
+.node-icon[data-rarity="uncommon"], .focus-icon[data-rarity="uncommon"], .suggestion-icon[data-rarity="uncommon"], .starter-icon[data-rarity="uncommon"], .non-ing-icon[data-rarity="uncommon"], .non-ing-card[data-rarity="uncommon"], .flying-token[data-rarity="uncommon"] { --item-rarity: #41eb6a; }
+.node-icon[data-rarity="rare"], .focus-icon[data-rarity="rare"], .suggestion-icon[data-rarity="rare"], .starter-icon[data-rarity="rare"], .non-ing-icon[data-rarity="rare"], .non-ing-card[data-rarity="rare"], .flying-token[data-rarity="rare"] { --item-rarity: #1ecbfc; }
+.node-icon[data-rarity="epic"], .focus-icon[data-rarity="epic"], .suggestion-icon[data-rarity="epic"], .starter-icon[data-rarity="epic"], .non-ing-icon[data-rarity="epic"], .non-ing-card[data-rarity="epic"], .flying-token[data-rarity="epic"] { --item-rarity: #d8299b; }
+.node-icon[data-rarity="legendary"], .focus-icon[data-rarity="legendary"], .suggestion-icon[data-rarity="legendary"], .starter-icon[data-rarity="legendary"], .non-ing-icon[data-rarity="legendary"], .non-ing-card[data-rarity="legendary"], .flying-token[data-rarity="legendary"] { --item-rarity: #fbc700; }
+.node-icon[data-rarity="amplified"], .focus-icon[data-rarity="amplified"], .suggestion-icon[data-rarity="amplified"], .starter-icon[data-rarity="amplified"], .non-ing-icon[data-rarity="amplified"], .non-ing-card[data-rarity="amplified"], .flying-token[data-rarity="amplified"] { --item-rarity: #e88629; }
+.node-icon[data-rarity="unknown"], .focus-icon[data-rarity="unknown"], .suggestion-icon[data-rarity="unknown"], .starter-icon[data-rarity="unknown"], .non-ing-icon[data-rarity="unknown"], .non-ing-card[data-rarity="unknown"], .flying-token[data-rarity="unknown"] { --item-rarity: #8896ab; }
 
 .node-copy { display: flex; min-width: 0; flex: 1; flex-direction: column; gap: 3px; }
 .node-name { overflow: hidden; color: var(--text); font-size: 12px; font-weight: 500; text-overflow: ellipsis; white-space: nowrap; transition: color .15s; }
@@ -729,46 +729,54 @@ h1 span { color: var(--arc-cyan); text-shadow: 0 0 28px rgba(24, 216, 245, 0.22)
 .footer a:hover { color: #7ae9ff; text-decoration: underline; }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; clip-path: inset(50%); }
 
-.tree-grid:not([hidden]) .ingredients-panel { view-transition-name: panel-ingredients; }
-.tree-grid:not([hidden]) .used-panel { view-transition-name: panel-used; }
-.tree-grid:not([hidden]) .upgrade-card:not([hidden]) { view-transition-name: panel-upgrades; }
-
-::view-transition-group(*) {
-    animation-duration: 480ms;
-    animation-timing-function: cubic-bezier(.22, 1, .36, 1);
-    z-index: 10;
+.flying-token {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 64px;
+    height: 64px;
+    display: grid;
+    place-items: center;
+    overflow: hidden;
+    padding: 7px;
+    border: 1px solid var(--item-rarity, var(--arc-cyan));
+    border-radius: 7px;
+    color: var(--item-rarity, var(--arc-cyan));
+    background: radial-gradient(ellipse at 35% 25%, #1d2c48, #0b101b 76%);
+    pointer-events: none;
+    z-index: 1000;
+    will-change: transform, box-shadow;
 }
 
-::view-transition-old(*), ::view-transition-new(*) { animation-duration: 480ms; }
-::view-transition-old(root), ::view-transition-new(root) { animation: none; }
-::view-transition-group(empty-state) { z-index: 1; }
-::view-transition-old(empty-state) { animation: empty-fade-out 240ms ease-out both; }
-::view-transition-new(panel-ingredients) { animation: panel-enter-left 440ms cubic-bezier(.22, 1, .36, 1) both; }
-::view-transition-new(panel-used) { animation: panel-enter-right 440ms cubic-bezier(.22, 1, .36, 1) both; }
-::view-transition-new(panel-upgrades) { animation: focus-reveal 420ms cubic-bezier(.22, 1, .36, 1) both; }
+.focus-card.has-landed { animation: focus-land 360ms cubic-bezier(.22, 1, .36, 1); }
+.branch-row.has-landed { animation: row-land 460ms ease-out; }
+.slide-from-left { animation: panel-enter-left 280ms cubic-bezier(.22, 1, .36, 1) both; }
+.slide-from-right { animation: panel-enter-right 280ms cubic-bezier(.22, 1, .36, 1) both; }
+.slide-up { animation: upgrade-enter-up 280ms cubic-bezier(.22, 1, .36, 1) both; }
 
-.tree-entering .ingredients-panel { animation: panel-enter-left 440ms cubic-bezier(.22, 1, .36, 1) both; }
-.tree-entering .focus-card, .tree-entering .upgrade-card { animation: focus-reveal 440ms cubic-bezier(.22, 1, .36, 1) both; }
-.tree-entering .used-panel { animation: panel-enter-right 440ms cubic-bezier(.22, 1, .36, 1) both; }
+@keyframes focus-land {
+    0% { box-shadow: 0 0 0 2px rgba(24, 216, 245, 0.36), 0 0 28px rgba(24, 216, 245, 0.24); }
+    100% { box-shadow: 0 0 0 0 rgba(24, 216, 245, 0), 0 0 0 rgba(24, 216, 245, 0); }
+}
 
-@keyframes empty-fade-out {
-    from { opacity: 1; transform: scale(1); }
-    to { opacity: 0; transform: scale(.985); }
+@keyframes row-land {
+    0% { background-color: rgba(24, 216, 245, 0.14); border-radius: 4px; }
+    100% { background-color: transparent; }
 }
 
 @keyframes panel-enter-left {
-    from { opacity: 0; transform: translateX(-18px); }
+    from { opacity: 0; transform: translateX(-16px); }
     to { opacity: 1; transform: translateX(0); }
 }
 
 @keyframes panel-enter-right {
-    from { opacity: 0; transform: translateX(18px); }
+    from { opacity: 0; transform: translateX(16px); }
     to { opacity: 1; transform: translateX(0); }
 }
 
-@keyframes focus-reveal {
-    from { opacity: 0; transform: scale(.94); }
-    to { opacity: 1; transform: scale(1); }
+@keyframes upgrade-enter-up {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
 }
 
 @media (max-width: 900px) {
@@ -822,5 +830,4 @@ h1 span { color: var(--arc-cyan); text-shadow: 0 0 28px rgba(24, 216, 245, 0.22)
 
 @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; animation-duration: .01ms !important; }
-    ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
 }
