@@ -30,8 +30,13 @@ const excludeUpgradesCount = document.getElementById("exclude-upgrades-count");
 const excludeBlueprints = document.getElementById("exclude-blueprints");
 const excludeBlueprintsCount = document.getElementById("exclude-blueprints-count");
 const nonIngredientsList = document.getElementById("non-ingredients-list");
+const nonIngredientsSentinel = document.getElementById("non-ingredients-sentinel");
+const nonIngredientsProgress = document.getElementById("non-ingredients-progress");
+const nonIngredientsLoadMore = document.getElementById("non-ingredients-load-more");
 const nonIngredientsEmpty = document.getElementById("non-ingredients-empty");
 const svgNamespace = "http://www.w3.org/2000/svg";
+
+const NON_INGREDIENTS_BATCH_SIZE = 36;
 
 const STARTER_ITEMS = [
     "Mechanical Components",
@@ -61,6 +66,10 @@ let workspaceMode = "tree";
 let nonIngredientItemsCache = null;
 let totalCatalogCount = 0;
 let nonIngredientsFiltersPopulated = false;
+let nonIngredientsFiltered = [];
+let nonIngredientsRenderedCount = 0;
+let nonIngredientsObserver = null;
+let nonIngredientsRenderGen = 0;
 
 function itemIcon(category, name) {
     const normalized = (category || "").toLowerCase();
@@ -506,6 +515,7 @@ function applyItemTransitionNames() {
 }
 
 function showStatus(heading, message, isError = false, isLoading = false) {
+    teardownNonIngredientsObserver();
     updateWorkspaceModeButtons("tree");
     if (sectionIndex) sectionIndex.textContent = "01 / ITEM INTEL";
     if (nonIngredientsView) nonIngredientsView.hidden = true;
@@ -666,6 +676,7 @@ function renderUpgrades(upgrades) {
 
 function renderItem(item, data) {
     currentItemName = item.name;
+    teardownNonIngredientsObserver();
     updateWorkspaceModeButtons("tree");
     if (sectionIndex) sectionIndex.textContent = "01 / ITEM INTEL";
     if (nonIngredientsView) nonIngredientsView.hidden = true;
@@ -843,6 +854,151 @@ document.addEventListener("keydown", (event) => {
     }
 });
 
+function createNonIngredientCard(item) {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "non-ing-card";
+    button.dataset.itemName = item.name;
+    button.dataset.rarity = (item.rarity || "unknown").toLowerCase();
+    button.setAttribute("aria-label", `View ${item.name} (${item.rarity || "Unknown"}, ${item.category})`);
+    button.addEventListener("click", () => selectItem(item.name));
+
+    const icon = createItemIcon(item, "non-ing-icon", false);
+
+    const copy = document.createElement("span");
+    copy.className = "non-ing-copy";
+    const name = document.createElement("span");
+    name.className = "non-ing-name";
+    name.textContent = item.name;
+    const meta = document.createElement("span");
+    meta.className = "non-ing-meta";
+    meta.textContent = `${item.category} · ${item.rarity || "Unknown"}`;
+    copy.append(name, meta);
+
+    const right = document.createElement("span");
+    right.className = "non-ing-side";
+    if (item.upgrade_count > 0 || item.unlocks_count > 0) {
+        const badges = document.createElement("span");
+        badges.className = "non-ing-badges";
+        if (item.upgrade_count > 0) {
+            const badge = document.createElement("span");
+            badge.className = "non-ing-badge badge-upgrade";
+            badge.textContent = "UPGRADE";
+            badges.append(badge);
+        }
+        if (item.unlocks_count > 0) {
+            const badge = document.createElement("span");
+            badge.className = "non-ing-badge badge-unlocks";
+            badge.textContent = "UNLOCKS";
+            badges.append(badge);
+        }
+        right.append(badges);
+    }
+
+    const arrow = document.createElement("span");
+    arrow.className = "non-ing-arrow";
+    arrow.setAttribute("aria-hidden", "true");
+    arrow.textContent = "↗";
+    right.append(arrow);
+
+    button.append(icon, copy, right);
+    return button;
+}
+
+function teardownNonIngredientsObserver() {
+    nonIngredientsRenderGen++;
+    if (nonIngredientsObserver && nonIngredientsSentinel) {
+        nonIngredientsObserver.unobserve(nonIngredientsSentinel);
+    }
+}
+
+function ensureNonIngredientsObserver() {
+    if (nonIngredientsObserver || !("IntersectionObserver" in window)) return;
+    nonIngredientsObserver = new IntersectionObserver(
+        (entries) => {
+            if (workspaceMode !== "non-ingredients") return;
+            if (entries.some((entry) => entry.isIntersecting)) {
+                appendNextNonIngredientsBatch();
+            }
+        },
+        { root: null, rootMargin: "320px 0px", threshold: 0 }
+    );
+}
+
+function updateNonIngredientsSentinel() {
+    if (!nonIngredientsSentinel) return;
+    const total = nonIngredientsFiltered.length;
+    if (total === 0) {
+        nonIngredientsSentinel.hidden = true;
+        nonIngredientsSentinel.classList.remove("is-complete");
+        if (nonIngredientsObserver) nonIngredientsObserver.unobserve(nonIngredientsSentinel);
+        return;
+    }
+
+    if (nonIngredientsRenderedCount < total) {
+        nonIngredientsSentinel.hidden = false;
+        nonIngredientsSentinel.classList.remove("is-complete");
+        if (nonIngredientsProgress) {
+            nonIngredientsProgress.textContent = `Loaded ${nonIngredientsRenderedCount} of ${total} · Scroll for more`;
+        }
+        if (nonIngredientsLoadMore) nonIngredientsLoadMore.hidden = false;
+        ensureNonIngredientsObserver();
+        if (nonIngredientsObserver) nonIngredientsObserver.observe(nonIngredientsSentinel);
+    } else {
+        if (nonIngredientsObserver) nonIngredientsObserver.unobserve(nonIngredientsSentinel);
+        if (nonIngredientsLoadMore) nonIngredientsLoadMore.hidden = true;
+        if (total > NON_INGREDIENTS_BATCH_SIZE) {
+            nonIngredientsSentinel.hidden = false;
+            nonIngredientsSentinel.classList.add("is-complete");
+            if (nonIngredientsProgress) {
+                nonIngredientsProgress.textContent = `All ${total} items loaded`;
+            }
+        } else {
+            nonIngredientsSentinel.hidden = true;
+            nonIngredientsSentinel.classList.remove("is-complete");
+        }
+    }
+}
+
+function scheduleSentinelFillCheck(gen) {
+    window.requestAnimationFrame(() => {
+        if (
+            gen !== nonIngredientsRenderGen
+            || workspaceMode !== "non-ingredients"
+            || !nonIngredientsView
+            || nonIngredientsView.hidden
+            || nonIngredientsRenderedCount >= nonIngredientsFiltered.length
+            || !nonIngredientsSentinel
+        ) {
+            return;
+        }
+        if (nonIngredientsSentinel.getBoundingClientRect().top <= window.innerHeight + 320) {
+            appendNextNonIngredientsBatch();
+        }
+    });
+}
+
+function appendNextNonIngredientsBatch() {
+    if (workspaceMode !== "non-ingredients" || !nonIngredientsList) return;
+    if (nonIngredientsRenderedCount >= nonIngredientsFiltered.length) return;
+
+    const batch = nonIngredientsFiltered.slice(
+        nonIngredientsRenderedCount,
+        nonIngredientsRenderedCount + NON_INGREDIENTS_BATCH_SIZE
+    );
+    const fragment = document.createDocumentFragment();
+    for (const item of batch) {
+        fragment.append(createNonIngredientCard(item));
+    }
+    nonIngredientsList.append(fragment);
+    nonIngredientsRenderedCount += batch.length;
+    updateNonIngredientsSentinel();
+
+    if (nonIngredientsRenderedCount < nonIngredientsFiltered.length) {
+        scheduleSentinelFillCheck(nonIngredientsRenderGen);
+    }
+}
+
 function renderNonIngredientsList() {
     if (!nonIngredientItemsCache || !nonIngredientsList) return;
     const textFilter = (nonIngredientsFilter ? nonIngredientsFilter.value : "").trim().toLowerCase();
@@ -895,61 +1051,17 @@ function renderNonIngredientsList() {
         nonIngredientsReset.hidden = !isFiltered;
     }
 
-    const fragment = document.createDocumentFragment();
-    for (const item of filtered) {
-        const button = document.createElement("button");
-        button.type = "button";
-        button.className = "non-ing-card";
-        button.dataset.itemName = item.name;
-        button.dataset.rarity = (item.rarity || "unknown").toLowerCase();
-        button.setAttribute("aria-label", `View ${item.name} (${item.rarity || "Unknown"}, ${item.category})`);
-        button.addEventListener("click", () => selectItem(item.name));
-
-        const icon = createItemIcon(item, "non-ing-icon", false);
-
-        const copy = document.createElement("span");
-        copy.className = "non-ing-copy";
-        const name = document.createElement("span");
-        name.className = "non-ing-name";
-        name.textContent = item.name;
-        const meta = document.createElement("span");
-        meta.className = "non-ing-meta";
-        meta.textContent = `${item.category} · ${item.rarity || "Unknown"}`;
-        copy.append(name, meta);
-
-        const right = document.createElement("span");
-        right.className = "non-ing-side";
-        if (item.upgrade_count > 0 || item.unlocks_count > 0) {
-            const badges = document.createElement("span");
-            badges.className = "non-ing-badges";
-            if (item.upgrade_count > 0) {
-                const badge = document.createElement("span");
-                badge.className = "non-ing-badge badge-upgrade";
-                badge.textContent = "UPGRADE";
-                badges.append(badge);
-            }
-            if (item.unlocks_count > 0) {
-                const badge = document.createElement("span");
-                badge.className = "non-ing-badge badge-unlocks";
-                badge.textContent = "UNLOCKS";
-                badges.append(badge);
-            }
-            right.append(badges);
-        }
-
-        const arrow = document.createElement("span");
-        arrow.className = "non-ing-arrow";
-        arrow.setAttribute("aria-hidden", "true");
-        arrow.textContent = "↗";
-        right.append(arrow);
-
-        button.append(icon, copy, right);
-        fragment.append(button);
-    }
-
-    nonIngredientsList.replaceChildren(fragment);
+    nonIngredientsRenderGen++;
+    nonIngredientsFiltered = filtered;
+    nonIngredientsRenderedCount = 0;
+    nonIngredientsList.replaceChildren();
     if (nonIngredientsEmpty) {
         nonIngredientsEmpty.hidden = filtered.length > 0;
+    }
+    if (filtered.length > 0) {
+        appendNextNonIngredientsBatch();
+    } else {
+        updateNonIngredientsSentinel();
     }
 }
 
@@ -975,6 +1087,7 @@ async function showNonIngredientsView() {
 }
 
 function showTreeView() {
+    teardownNonIngredientsObserver();
     updateWorkspaceModeButtons("tree");
     if (nonIngredientsView) nonIngredientsView.hidden = true;
     if (sectionIndex) sectionIndex.textContent = "01 / ITEM INTEL";
@@ -1083,6 +1196,29 @@ if (nonIngredientsReset) {
         if (excludeBlueprints) excludeBlueprints.checked = false;
         renderNonIngredientsList();
     });
+}
+
+if (nonIngredientsLoadMore) {
+    nonIngredientsLoadMore.addEventListener("click", appendNextNonIngredientsBatch);
+}
+if (!("IntersectionObserver" in window)) {
+    window.addEventListener(
+        "scroll",
+        () => {
+            if (
+                workspaceMode !== "non-ingredients"
+                || !nonIngredientsSentinel
+                || nonIngredientsSentinel.hidden
+                || nonIngredientsRenderedCount >= nonIngredientsFiltered.length
+            ) {
+                return;
+            }
+            if (nonIngredientsSentinel.getBoundingClientRect().top <= window.innerHeight + 320) {
+                appendNextNonIngredientsBatch();
+            }
+        },
+        { passive: true }
+    );
 }
 
 document.querySelectorAll(".starter-item").forEach((button) => {
