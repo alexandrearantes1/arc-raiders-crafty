@@ -530,9 +530,9 @@ function buildJumpKeyframes(startRect, endRect, baseSize = 64, options = {}) {
     const dx = ex - sx;
     const dy = ey - sy;
     const dist = Math.hypot(dx, dy);
-    const arcHeight = Math.min(84, Math.max(30, dist * 0.25)) * arcScale;
+    const arcHeight = Math.min(14, Math.max(4, dist * 0.04)) * arcScale;
     const dir = Math.abs(dx) > 12 ? Math.sign(dx) : 0;
-    const peakScale = Math.max(s0, s1) * 1.15;
+    const peakScale = Math.max(s0, s1) * 1.05;
 
     const steps = 20;
     const keyframes = [];
@@ -544,23 +544,21 @@ function buildJumpKeyframes(startRect, endRect, baseSize = 64, options = {}) {
         let rot;
         let shadowLift;
 
-        if (t <= 0.84) {
-            const u = t / 0.84;
-            const easeX = u < 0.5
-                ? 4 * u * u * u
-                : 1 - Math.pow(-2 * u + 2, 3) / 2;
-            const arcFactor = Math.sin(Math.PI * u);
-            x = sx + dx * easeX;
-            y = sy + dy * u - 4 * u * (1 - u) * arcHeight;
-            const baseScale = s0 + (s1 - s0) * easeX;
-            scale = baseScale + (peakScale - baseScale) * Math.pow(arcFactor, 1.3);
-            rot = dir * 5.5 * Math.sin(Math.PI * Math.min(1, u * 1.15));
-            shadowLift = arcFactor;
+        if (t <= 0.88) {
+            const u = t / 0.88;
+            const ease = 1 - Math.pow(1 - u, 2.8);
+            const lift = Math.sin(Math.PI * ease);
+            x = sx + dx * ease;
+            y = sy + dy * ease - lift * arcHeight;
+            const baseScale = s0 + (s1 - s0) * ease;
+            scale = baseScale + (peakScale - baseScale) * lift;
+            rot = dir * 1.5 * lift;
+            shadowLift = lift;
         } else {
-            const v = (t - 0.84) / 0.16;
+            const v = (t - 0.88) / 0.12;
             x = ex;
             y = ey;
-            scale = s1 * (1 + Math.sin(v * Math.PI * 1.5) * (1 - v) * 0.08);
+            scale = s1 * (1 + Math.sin(v * Math.PI) * (1 - v) * 0.045);
             rot = 0;
             shadowLift = 0;
         }
@@ -568,19 +566,28 @@ function buildJumpKeyframes(startRect, endRect, baseSize = 64, options = {}) {
         keyframes.push({
             offset: t,
             transform: `translate3d(${x.toFixed(2)}px, ${y.toFixed(2)}px, 0) scale(${scale.toFixed(4)}) rotate(${rot.toFixed(2)}deg)`,
-            boxShadow: `0 ${Math.round(4 + shadowLift * 18)}px ${Math.round(12 + shadowLift * 28)}px rgba(0, 0, 0, ${(0.35 + shadowLift * 0.35).toFixed(2)}), 0 0 ${Math.round(10 + shadowLift * 20)}px rgba(24, 216, 245, ${(0.14 + shadowLift * 0.24).toFixed(2)})`,
+            boxShadow: `0 ${Math.round(4 + shadowLift * 10)}px ${Math.round(12 + shadowLift * 16)}px rgba(0, 0, 0, ${(0.35 + shadowLift * 0.35).toFixed(2)}), 0 0 ${Math.round(10 + shadowLift * 12)}px rgba(24, 216, 245, ${(0.14 + shadowLift * 0.24).toFixed(2)})`,
         });
     }
 
-    const duration = Math.round(Math.min(580, Math.max(410, 330 + dist * 0.36)));
+    const duration = Math.round(Math.min(440, Math.max(300, 250 + dist * 0.26)));
     return { keyframes, duration };
 }
 
-function launchJumpFlight({ item, startRect, destIcon, destCard, delay = 0, arcScale = 1 }) {
-    if (!startRect || !destIcon || startRect.width <= 0) return;
+function launchJumpFlight({
+    item,
+    startRect,
+    destIcon,
+    destCard,
+    destHost = null,
+    enterDir = 0,
+    delay = 0,
+    arcScale = 1,
+}) {
+    if (!startRect || !destIcon || startRect.width <= 0) return 0;
     const endRect = destIcon.getBoundingClientRect();
-    if (endRect.width <= 0 || endRect.bottom < -80 || endRect.top > window.innerHeight + 80) return;
-    if (Math.hypot(endRect.left - startRect.left, endRect.top - startRect.top) < 8) return;
+    if (endRect.width <= 0 || endRect.bottom < -80 || endRect.top > window.innerHeight + 80) return 0;
+    if (Math.hypot(endRect.left - startRect.left, endRect.top - startRect.top) < 8) return 0;
 
     const baseSize = 64;
     const token = createItemIcon(item, "flying-token", true);
@@ -590,7 +597,7 @@ function launchJumpFlight({ item, startRect, destIcon, destCard, delay = 0, arcS
     if (typeof token.animate !== "function") {
         destIcon.style.visibility = "";
         token.remove();
-        return;
+        return 0;
     }
 
     const { keyframes, duration } = buildJumpKeyframes(startRect, endRect, baseSize, { arcScale });
@@ -600,13 +607,74 @@ function launchJumpFlight({ item, startRect, destIcon, destCard, delay = 0, arcS
         easing: "linear",
         fill: "both",
     });
+    const animations = [animation];
+
+    const targetCard = destHost || destCard;
+    if (targetCard && typeof targetCard.animate === "function") {
+        const revealDelay = delay + Math.round(duration * 0.60);
+        const revealDuration = Math.round(duration * 0.52);
+        const isFocusCard = targetCard === focusItem;
+        const offsetX = enterDir ? -enterDir * 16 : 0;
+
+        const cardKeyframes = isFocusCard
+            ? [
+                { opacity: 0, transform: "translateY(10px) scale(0.91)" },
+                { opacity: 1, transform: "translateY(-1px) scale(1.022)", offset: 0.58 },
+                { opacity: 1, transform: "translateY(0.5px) scale(0.994)", offset: 0.82 },
+                { opacity: 1, transform: "translateY(0) scale(1)" },
+            ]
+            : [
+                { opacity: 0, transform: `translate3d(${offsetX}px, 4px, 0) scale(0.93)` },
+                { opacity: 1, transform: `translate3d(${(offsetX * -0.1).toFixed(1)}px, 0, 0) scale(1.018)`, offset: 0.60 },
+                { opacity: 1, transform: "translate3d(0, 0, 0) scale(1)" },
+            ];
+
+        animations.push(
+            targetCard.animate(cardKeyframes, {
+                duration: revealDuration,
+                delay: revealDelay,
+                easing: "cubic-bezier(.22, 1, .36, 1)",
+                fill: "backwards",
+            })
+        );
+
+        const textSelector = isFocusCard
+            ? ".focus-rarity, .focus-name, .focus-category, .focus-source"
+            : ".node-copy, .node-quantity, .unlock-tag";
+        const textOffsetX = enterDir ? -enterDir * 8 : -6;
+        const textKeyframes = isFocusCard
+            ? [
+                { opacity: 0, transform: "translateY(6px)" },
+                { opacity: 1, transform: "translateY(0)" },
+            ]
+            : [
+                { opacity: 0, transform: `translateX(${textOffsetX}px)` },
+                { opacity: 1, transform: "translateX(0)" },
+            ];
+
+        targetCard.querySelectorAll(textSelector).forEach((el, index) => {
+            if (typeof el.animate !== "function") return;
+            animations.push(
+                el.animate(textKeyframes, {
+                    duration: 220,
+                    delay: delay + Math.round(duration * 0.68) + index * 22,
+                    easing: "cubic-bezier(.22, 1, .36, 1)",
+                    fill: "backwards",
+                })
+            );
+        });
+    }
 
     let cleaned = false;
     let landingTimer = 0;
     const cleanup = (landed = false) => {
         if (cleaned) return;
         cleaned = true;
-        animation.cancel();
+        if (landed) {
+            animation.cancel();
+        } else {
+            for (const anim of animations) anim.cancel();
+        }
         destIcon.style.visibility = "";
         token.remove();
         if (landed && destCard) {
@@ -614,12 +682,14 @@ function launchJumpFlight({ item, startRect, destIcon, destCard, delay = 0, arcS
             landingTimer = window.setTimeout(() => destCard.classList.remove("has-landed"), 440);
         } else {
             window.clearTimeout(landingTimer);
+            if (destCard) destCard.classList.remove("has-landed");
         }
     };
 
     animation.onfinish = () => cleanup(true);
     animation.oncancel = () => cleanup(false);
     activeFlightCleanups.push(() => cleanup(false));
+    return duration;
 }
 
 function createItemIcon(item, className, eager = false) {
@@ -900,7 +970,7 @@ async function selectItem(name, sourceEl = null) {
         renderItem(data.item, data);
         tree.removeAttribute("aria-busy");
 
-        if (fromNonIngredients && workspace) {
+        if (workspace && (fromNonIngredients || focusItem.getBoundingClientRect().top < 0)) {
             const wsRect = workspace.getBoundingClientRect();
             if (wsRect.top < 0) {
                 window.scrollTo({ top: Math.max(0, window.scrollY + wsRect.top - 18), behavior: "auto" });
@@ -920,13 +990,15 @@ async function selectItem(name, sourceEl = null) {
 
         const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
         if (!prefersReducedMotion) {
+            let incomingDuration = 0;
             const destFocusIcon = focusItem.querySelector(".focus-icon");
             if (sourceRect && destFocusIcon) {
-                launchJumpFlight({
+                incomingDuration = launchJumpFlight({
                     item: data.item,
                     startRect: sourceRect,
                     destIcon: destFocusIcon,
                     destCard: focusItem,
+                    destHost: focusItem,
                     delay: 0,
                     arcScale: 1,
                 });
@@ -941,20 +1013,42 @@ async function selectItem(name, sourceEl = null) {
                 const destRow = findDestinationRow(outgoingFocus.name, preferredPanel);
                 const destRowIcon = destRow ? getIconFrame(destRow) : null;
                 if (destRowIcon) {
+                    const destRowRect = destRowIcon.getBoundingClientRect();
+                    const destHost = destRow.closest(".direct-ingredient") || destRow;
                     launchJumpFlight({
                         item: outgoingFocus.item,
                         startRect: outgoingFocus.rect,
                         destIcon: destRowIcon,
                         destCard: destRow,
-                        delay: 35,
-                        arcScale: 0.78,
+                        destHost,
+                        enterDir: jumpDirection || Math.sign(destRowRect.left - outgoingFocus.rect.left),
+                        delay: 20,
+                        arcScale: 0.75,
                     });
                 }
             }
 
             if (ingredientsPanel) ingredientsPanel.classList.add("slide-from-left");
             if (usedPanel) usedPanel.classList.add("slide-from-right");
-            if (itemUpgrades && !itemUpgrades.hidden) itemUpgrades.classList.add("slide-up");
+            if (itemUpgrades && !itemUpgrades.hidden) {
+                if (incomingDuration > 0 && typeof itemUpgrades.animate === "function") {
+                    const upgradesAnim = itemUpgrades.animate(
+                        [
+                            { opacity: 0, transform: "translateY(10px) scale(0.97)" },
+                            { opacity: 1, transform: "translateY(0) scale(1)" },
+                        ],
+                        {
+                            duration: 280,
+                            delay: Math.round(incomingDuration * 0.66),
+                            easing: "cubic-bezier(.22, 1, .36, 1)",
+                            fill: "backwards",
+                        }
+                    );
+                    activeFlightCleanups.push(() => upgradesAnim.cancel());
+                } else {
+                    itemUpgrades.classList.add("slide-up");
+                }
+            }
             slideTimer = window.setTimeout(() => {
                 for (const panel of [ingredientsPanel, usedPanel, itemUpgrades]) {
                     if (panel) panel.classList.remove("slide-from-left", "slide-from-right", "slide-up");
