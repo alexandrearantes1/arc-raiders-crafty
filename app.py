@@ -1,4 +1,5 @@
 import json
+import math
 import mimetypes
 import re
 import threading
@@ -271,21 +272,61 @@ def item_details(name):
     }
 
 
+def _matches_ordered_prefixes(query_tokens, name_tokens):
+    if len(query_tokens) < 2 or len(query_tokens) > len(name_tokens):
+        return False
+    token_idx = 0
+    for query_token in query_tokens:
+        while token_idx < len(name_tokens) and not name_tokens[token_idx].startswith(query_token):
+            token_idx += 1
+        if token_idx >= len(name_tokens):
+            return False
+        token_idx += 1
+    return True
+
+
 def rank_items(query, limit=8):
     normalized = query.strip().casefold()
     if not normalized:
         return [item_details(name) for name in ITEMS][:limit]
 
     query_tokens = re.findall(r"[a-z0-9]+", normalized)
+    compact_query = "".join(query_tokens)
     ranked = []
     for order, name in enumerate(ITEMS):
         normalized_name = name.casefold()
-        if normalized in normalized_name:
-            score = 2 + len(normalized) / len(normalized_name)
+        name_tokens = re.findall(r"[a-z0-9]+", normalized_name)
+        initials = "".join(token[0] for token in name_tokens)
+        uses_count = len(USES.get(name, ()))
+        is_starter = name in STARTER_ITEMS
+
+        if normalized_name == normalized:
+            score = 4.0
+        elif normalized_name.startswith(normalized):
+            score = 3.0 + len(normalized) / len(normalized_name)
+        elif len(query_tokens) == 1 and any(token.startswith(normalized) for token in name_tokens):
+            score = 2.7 + len(normalized) / len(normalized_name)
+        elif _matches_ordered_prefixes(query_tokens, name_tokens):
+            score = 2.6 + len(normalized) / len(normalized_name)
+        elif len(compact_query) >= 2 and len(name_tokens) >= 2 and initials == compact_query:
+            score = (
+                2.45
+                + min(0.14, math.log1p(uses_count) * 0.03)
+                + (0.06 if is_starter else 0.0)
+                + (len(compact_query) / len(normalized_name)) * 0.05
+            )
+        elif len(compact_query) >= 2 and len(name_tokens) >= 2 and initials.startswith(compact_query):
+            score = (
+                2.2
+                + (len(compact_query) / len(initials)) * 0.15
+                + min(0.08, math.log1p(uses_count) * 0.02)
+            )
+        elif normalized in normalized_name:
+            score = 2.0 + len(normalized) / len(normalized_name)
         else:
-            name_tokens = normalized_name.split()
+            raw_tokens = normalized_name.split()
             token_scores = [
-                max(SequenceMatcher(None, token, name_token).ratio() for name_token in name_tokens)
+                max(SequenceMatcher(None, token, name_token).ratio() for name_token in raw_tokens)
                 for token in query_tokens
             ]
             score = sum(token_scores) / len(token_scores) if token_scores else 0

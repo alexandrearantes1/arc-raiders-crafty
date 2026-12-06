@@ -1,4 +1,7 @@
+const searchWrap = document.querySelector(".search-wrap");
 const input = document.getElementById("item-search");
+const searchClear = document.getElementById("search-clear");
+const quickSearchFab = document.getElementById("quick-search-fab");
 const suggestions = document.getElementById("suggestions");
 const statusMessage = document.getElementById("status");
 const emptyState = document.getElementById("empty-state");
@@ -40,6 +43,16 @@ const nonIngredientsEmpty = document.getElementById("non-ingredients-empty");
 const svgNamespace = "http://www.w3.org/2000/svg";
 
 const NON_INGREDIENTS_BATCH_SIZE = 36;
+const DEFAULT_SEARCH_PLACEHOLDER = "Search an item… (try mc, sgp)";
+const RECENT_ITEMS_KEY = "crafty.recentItems.v1";
+const MAX_RECENT_ITEMS = 6;
+const CARD_TRANSITION_STYLE = "flip"; // "flip" | "morph"
+
+function getCardTransitionStyle() {
+    const param = new URLSearchParams(window.location.search).get("anim");
+    if (param === "morph" || param === "flip") return param;
+    return CARD_TRANSITION_STYLE;
+}
 
 const STARTER_ITEMS = [
     "Mechanical Components",
@@ -64,6 +77,7 @@ let searchTimer;
 let activeSuggestion = -1;
 let selectionRequest = 0;
 let catalogPromise = null;
+let catalogIndex = null;
 let currentItemName = null;
 let currentItemData = null;
 let workspaceMode = "tree";
@@ -76,6 +90,7 @@ let nonIngredientsObserver = null;
 let nonIngredientsRenderGen = 0;
 let activeFlightCleanups = [];
 let slideTimer = 0;
+let capturedSeedChar = "";
 
 function itemIcon(category, name) {
     const normalized = (category || "").toLowerCase();
@@ -232,10 +247,43 @@ async function loadCatalog() {
                 throw new Error(`Couldn't load the item catalog (HTTP ${response.status}).`);
             }
             const catalog = await response.json();
-            return buildCatalogIndex(catalog);
+            catalogIndex = buildCatalogIndex(catalog);
+            return catalogIndex;
         })();
     }
     return catalogPromise;
+}
+
+function loadRecentItemNames() {
+    try {
+        const raw = window.localStorage.getItem(RECENT_ITEMS_KEY);
+        const parsed = raw ? JSON.parse(raw) : [];
+        return Array.isArray(parsed) ? parsed.filter((entry) => typeof entry === "string") : [];
+    } catch (error) {
+        return [];
+    }
+}
+
+function saveRecentItemNames(names) {
+    try {
+        window.localStorage.setItem(RECENT_ITEMS_KEY, JSON.stringify(names.slice(0, MAX_RECENT_ITEMS)));
+    } catch (error) {
+        // Ignore storage quota or private-mode restrictions.
+    }
+}
+
+function pushRecentItem(name) {
+    if (!name) return;
+    const next = [name, ...loadRecentItemNames().filter((entry) => entry !== name)].slice(0, MAX_RECENT_ITEMS);
+    saveRecentItemNames(next);
+}
+
+function clearRecentItems() {
+    try {
+        window.localStorage.removeItem(RECENT_ITEMS_KEY);
+    } catch (error) {
+        // Ignore storage errors.
+    }
 }
 
 function itemDetails(index, name) {
@@ -251,6 +299,19 @@ function itemDetails(index, name) {
     };
 }
 
+function matchesOrderedPrefixes(queryTokens, nameTokens) {
+    if (queryTokens.length < 2 || queryTokens.length > nameTokens.length) return false;
+    let tokenIdx = 0;
+    for (const queryToken of queryTokens) {
+        while (tokenIdx < nameTokens.length && !nameTokens[tokenIdx].startsWith(queryToken)) {
+            tokenIdx++;
+        }
+        if (tokenIdx >= nameTokens.length) return false;
+        tokenIdx++;
+    }
+    return true;
+}
+
 function rankItems(index, query, limit = 8) {
     const normalized = query.trim().toLowerCase();
     if (!normalized) {
@@ -258,18 +319,41 @@ function rankItems(index, query, limit = 8) {
     }
 
     const queryTokens = normalized.match(/[a-z0-9]+/g) || [];
+    const compactQuery = queryTokens.join("");
     const ranked = [];
     let order = 0;
 
     for (const name of index.items.keys()) {
         const normalizedName = name.toLowerCase();
+        const nameTokens = normalizedName.match(/[a-z0-9]+/g) || [];
+        const initials = nameTokens.map((token) => token[0]).join("");
+        const usesCount = (index.uses.get(name) || []).length;
+        const isStarter = STARTER_ITEMS.includes(name);
         let score;
-        if (normalizedName.includes(normalized)) {
-            score = 2 + normalized.length / normalizedName.length;
+
+        if (normalizedName === normalized) {
+            score = 4.0;
+        } else if (normalizedName.startsWith(normalized)) {
+            score = 3.0 + normalized.length / normalizedName.length;
+        } else if (queryTokens.length === 1 && nameTokens.some((token) => token.startsWith(normalized))) {
+            score = 2.7 + normalized.length / normalizedName.length;
+        } else if (matchesOrderedPrefixes(queryTokens, nameTokens)) {
+            score = 2.6 + normalized.length / normalizedName.length;
+        } else if (compactQuery.length >= 2 && nameTokens.length >= 2 && initials === compactQuery) {
+            score = 2.45
+                + Math.min(0.14, Math.log1p(usesCount) * 0.03)
+                + (isStarter ? 0.06 : 0)
+                + (compactQuery.length / normalizedName.length) * 0.05;
+        } else if (compactQuery.length >= 2 && nameTokens.length >= 2 && initials.startsWith(compactQuery)) {
+            score = 2.2
+                + (compactQuery.length / initials.length) * 0.15
+                + Math.min(0.08, Math.log1p(usesCount) * 0.02);
+        } else if (normalizedName.includes(normalized)) {
+            score = 2.0 + normalized.length / normalizedName.length;
         } else {
-            const nameTokens = normalizedName.trim().split(/\s+/);
+            const rawTokens = normalizedName.trim().split(/\s+/);
             const tokenScores = queryTokens.map((token) =>
-                Math.max(...nameTokens.map((nameToken) => sequenceMatcherRatio(token, nameToken)))
+                Math.max(...rawTokens.map((nameToken) => sequenceMatcherRatio(token, nameToken)))
             );
             score = tokenScores.length
                 ? tokenScores.reduce((sum, value) => sum + value, 0) / tokenScores.length
@@ -480,32 +564,100 @@ function getIconFrame(element) {
         : null;
 }
 
+function getCardFrame(element) {
+    if (!element) return null;
+    const directCard = element.closest ? element.closest(".direct-ingredient") : null;
+    if (directCard && !directCard.querySelector("details[open]")) {
+        return directCard;
+    }
+    return element;
+}
+
 function cancelActiveFlights() {
     window.clearTimeout(slideTimer);
     for (const cleanup of activeFlightCleanups.splice(0)) {
         cleanup();
     }
-    for (const token of document.querySelectorAll(".flying-token")) {
-        token.remove();
+    for (const el of document.querySelectorAll(".flying-token, .morph-frame")) {
+        el.remove();
     }
     for (const panel of [ingredientsPanel, usedPanel, itemUpgrades]) {
         if (panel) panel.classList.remove("slide-from-left", "slide-from-right", "slide-up");
     }
-    if (focusItem) focusItem.classList.remove("has-landed");
+    if (focusItem) {
+        focusItem.classList.remove("has-landed");
+        focusItem.style.visibility = "";
+    }
     if (tree) {
-        for (const row of tree.querySelectorAll(".branch-row.has-landed")) {
+        for (const row of tree.querySelectorAll(".has-landed")) {
             row.classList.remove("has-landed");
+        }
+        for (const el of tree.querySelectorAll("[style*='visibility']")) {
+            el.style.visibility = "";
         }
     }
 }
 
+function captureCardSnapshot(cardEl) {
+    if (!cardEl || !cardEl.getBoundingClientRect) return null;
+    const cardRect = cardEl.getBoundingClientRect();
+    if (cardRect.width <= 0 || cardRect.height <= 0) return null;
+
+    const iconEl = getIconFrame(cardEl);
+    const nameEl = cardEl.querySelector(".node-name, .focus-name, .starter-name, .non-ing-name");
+    const catEl = cardEl.querySelector(".node-meta, .focus-category, .starter-category, .non-ing-meta");
+    const rarityEl = cardEl.querySelector(".focus-rarity");
+    const sourceEl = cardEl.querySelector(".focus-source");
+
+    const rectOf = (el) => {
+        if (!el || !el.getBoundingClientRect) return null;
+        const rect = el.getBoundingClientRect();
+        return rect.width > 0 && rect.height > 0 ? rect : null;
+    };
+    const fontOf = (el, fallback) => (el ? parseFloat(window.getComputedStyle(el).fontSize) || fallback : fallback);
+
+    return {
+        cardRect,
+        iconRect: rectOf(iconEl),
+        nameRect: rectOf(nameEl),
+        catRect: rectOf(catEl),
+        rarityRect: rectOf(rarityEl),
+        sourceRect: rectOf(sourceEl),
+        nameFontSize: fontOf(nameEl, 12),
+        catFontSize: fontOf(catEl, 10),
+    };
+}
+
+function shiftRectY(rect, dy) {
+    if (!rect) return null;
+    return {
+        left: rect.left,
+        top: rect.top + dy,
+        width: rect.width,
+        height: rect.height,
+        right: rect.right,
+        bottom: rect.bottom + dy,
+    };
+}
+
+function shiftSnapshotY(snap, dy) {
+    if (!snap || dy === 0) return snap;
+    return {
+        ...snap,
+        cardRect: shiftRectY(snap.cardRect, dy),
+        iconRect: shiftRectY(snap.iconRect, dy),
+        nameRect: shiftRectY(snap.nameRect, dy),
+        catRect: shiftRectY(snap.catRect, dy),
+        rarityRect: shiftRectY(snap.rarityRect, dy),
+        sourceRect: shiftRectY(snap.sourceRect, dy),
+    };
+}
+
 function captureOutgoingFocus() {
     if (tree.hidden || !currentItemName || !currentItemData || !focusItem) return null;
-    const icon = focusItem.querySelector(".focus-icon");
-    if (!icon) return null;
-    const rect = icon.getBoundingClientRect();
-    if (rect.width <= 0) return null;
-    return { name: currentItemName, item: currentItemData, rect };
+    const snap = captureCardSnapshot(focusItem);
+    if (!snap || !snap.iconRect) return null;
+    return { name: currentItemName, item: currentItemData, ...snap };
 }
 
 function findDestinationRow(name, preferredContainer) {
@@ -519,150 +671,219 @@ function findDestinationRow(name, preferredContainer) {
     return [...tree.querySelectorAll(".branch-row[data-item-name]")].find(matchName) || null;
 }
 
-function buildJumpKeyframes(startRect, endRect, baseSize = 64, options = {}) {
-    const { arcScale = 1 } = options;
-    const s0 = startRect.width / baseSize;
-    const s1 = endRect.width / baseSize;
-    const sx = startRect.left + (startRect.width - baseSize) / 2;
-    const sy = startRect.top + (startRect.height - baseSize) / 2;
-    const ex = endRect.left + (endRect.width - baseSize) / 2;
-    const ey = endRect.top + (endRect.height - baseSize) / 2;
-    const dx = ex - sx;
-    const dy = ey - sy;
-    const dist = Math.hypot(dx, dy);
-    const arcHeight = Math.min(14, Math.max(4, dist * 0.04)) * arcScale;
-    const dir = Math.abs(dx) > 12 ? Math.sign(dx) : 0;
-    const peakScale = Math.max(s0, s1) * 1.05;
-
-    const steps = 20;
-    const keyframes = [];
-    for (let i = 0; i <= steps; i++) {
-        const t = i / steps;
-        let x;
-        let y;
-        let scale;
-        let rot;
-        let shadowLift;
-
-        if (t <= 0.88) {
-            const u = t / 0.88;
-            const ease = 1 - Math.pow(1 - u, 2.8);
-            const lift = Math.sin(Math.PI * ease);
-            x = sx + dx * ease;
-            y = sy + dy * ease - lift * arcHeight;
-            const baseScale = s0 + (s1 - s0) * ease;
-            scale = baseScale + (peakScale - baseScale) * lift;
-            rot = dir * 1.5 * lift;
-            shadowLift = lift;
-        } else {
-            const v = (t - 0.88) / 0.12;
-            x = ex;
-            y = ey;
-            scale = s1 * (1 + Math.sin(v * Math.PI) * (1 - v) * 0.045);
-            rot = 0;
-            shadowLift = 0;
-        }
-
-        keyframes.push({
-            offset: t,
-            transform: `translate3d(${x.toFixed(2)}px, ${y.toFixed(2)}px, 0) scale(${scale.toFixed(4)}) rotate(${rot.toFixed(2)}deg)`,
-            boxShadow: `0 ${Math.round(4 + shadowLift * 10)}px ${Math.round(12 + shadowLift * 16)}px rgba(0, 0, 0, ${(0.35 + shadowLift * 0.35).toFixed(2)}), 0 0 ${Math.round(10 + shadowLift * 12)}px rgba(24, 216, 245, ${(0.14 + shadowLift * 0.24).toFixed(2)})`,
-        });
-    }
-
-    const duration = Math.round(Math.min(440, Math.max(300, 250 + dist * 0.26)));
-    return { keyframes, duration };
-}
-
-function launchJumpFlight({
+function launchPhysicalCardMorph({
     item,
-    startRect,
-    destIcon,
+    startSnap,
     destCard,
-    destHost = null,
-    enterDir = 0,
+    isFocus = false,
+    isOutgoing = false,
     delay = 0,
-    arcScale = 1,
 }) {
-    if (!startRect || !destIcon || startRect.width <= 0) return 0;
-    const endRect = destIcon.getBoundingClientRect();
-    if (endRect.width <= 0 || endRect.bottom < -80 || endRect.top > window.innerHeight + 80) return 0;
-    if (Math.hypot(endRect.left - startRect.left, endRect.top - startRect.top) < 8) return 0;
+    const destSnap = captureCardSnapshot(destCard);
+    if (!destSnap || !destSnap.iconRect) return 0;
 
-    const baseSize = 64;
-    const token = createItemIcon(item, "flying-token", true);
-    document.body.append(token);
-    destIcon.style.visibility = "hidden";
-
-    if (typeof token.animate !== "function") {
-        destIcon.style.visibility = "";
-        token.remove();
+    const { cardRect: destCardRect, iconRect: destIconRect } = destSnap;
+    if (destCardRect.bottom < -80 || destCardRect.top > window.innerHeight + 80) {
         return 0;
     }
 
-    const { keyframes, duration } = buildJumpKeyframes(startRect, endRect, baseSize, { arcScale });
-    const animation = token.animate(keyframes, {
-        duration,
-        delay,
-        easing: "linear",
-        fill: "both",
+    const fromCompact = !startSnap || !startSnap.cardRect;
+    const startCardRect = fromCompact
+        ? {
+            left: destCardRect.left + (destCardRect.width - Math.min(destCardRect.width * 0.62, 150)) / 2,
+            top: destIconRect.top - 16,
+            width: Math.min(destCardRect.width * 0.62, 150),
+            height: destIconRect.height + 38,
+        }
+        : startSnap.cardRect;
+    const startIconRect = fromCompact ? destIconRect : (startSnap.iconRect || destIconRect);
+
+    const dx = destCardRect.left + destCardRect.width / 2 - (startCardRect.left + startCardRect.width / 2);
+    const dy = destCardRect.top + destCardRect.height / 2 - (startCardRect.top + startCardRect.height / 2);
+    const dw = Math.abs(destCardRect.width - startCardRect.width);
+    const dh = Math.abs(destCardRect.height - startCardRect.height);
+    const dist = Math.hypot(dx, dy);
+    if (!fromCompact && dist < 8 && dw < 8 && dh < 8) {
+        return 0;
+    }
+
+    const duration = fromCompact
+        ? 210
+        : Math.round(Math.min(330, Math.max(230, 195 + dist * 0.20)));
+
+    const frame = document.createElement("div");
+    frame.className = isOutgoing ? "morph-frame is-outgoing" : "morph-frame";
+    frame.dataset.rarity = (item.rarity || "unknown").toLowerCase();
+    frame.setAttribute("aria-hidden", "true");
+
+    const plate = document.createElement("div");
+    plate.className = "morph-plate";
+    const surface = document.createElement("div");
+    surface.className = "morph-surface";
+    const sheen = document.createElement("div");
+    sheen.className = "morph-sheen";
+    surface.append(sheen);
+    plate.append(surface);
+    frame.append(plate);
+
+    if (typeof frame.animate !== "function" || typeof plate.animate !== "function") {
+        return 0;
+    }
+
+    document.body.append(frame);
+    destCard.style.visibility = "hidden";
+
+    const easing = "cubic-bezier(.22, 1, .36, 1)";
+    const timing = { duration, delay, easing, fill: "both" };
+    const bLeft = isOutgoing ? 2.5 : 1;
+    const bTop = 1;
+    const animations = [];
+
+    const frameAnim = frame.animate(
+        [
+            {
+                transform: `translate3d(${startCardRect.left.toFixed(2)}px, ${startCardRect.top.toFixed(2)}px, 0)`,
+                width: `${startCardRect.width.toFixed(2)}px`,
+                height: `${startCardRect.height.toFixed(2)}px`,
+            },
+            {
+                transform: `translate3d(${destCardRect.left.toFixed(2)}px, ${destCardRect.top.toFixed(2)}px, 0)`,
+                width: `${destCardRect.width.toFixed(2)}px`,
+                height: `${destCardRect.height.toFixed(2)}px`,
+            },
+        ],
+        timing
+    );
+    animations.push(frameAnim);
+
+    const dirX = Math.abs(dx) > 16 ? Math.sign(dx) : 0;
+    const tiltY = dirX * 5;
+    const tiltX = fromCompact ? 5 : 2.5;
+    animations.push(
+        plate.animate(
+            [
+                {
+                    transform: "perspective(900px) translateY(0) rotateY(0deg) rotateX(0deg)",
+                    boxShadow: isFocus
+                        ? "0 0 0 0 transparent, 0 8px 20px rgba(0, 0, 0, 0.36), inset 0 0 0 transparent"
+                        : "0 8px 20px rgba(0, 0, 0, 0.36)",
+                    borderRadius: fromCompact ? "6px" : isFocus ? "4px" : "5px",
+                },
+                {
+                    transform: `perspective(900px) translateY(-5px) rotateY(${tiltY}deg) rotateX(${tiltX}deg)`,
+                    boxShadow: isFocus
+                        ? "0 0 0 0 transparent, 0 20px 44px rgba(0, 0, 0, 0.62), inset 0 0 0 transparent"
+                        : "0 20px 44px rgba(0, 0, 0, 0.62)",
+                    offset: 0.38,
+                },
+                {
+                    boxShadow: isFocus
+                        ? "0 0 0 0 transparent, 0 14px 32px rgba(0, 0, 0, 0.48), inset 0 0 0 transparent"
+                        : "0 14px 32px rgba(0, 0, 0, 0.48)",
+                    offset: 0.74,
+                },
+                {
+                    transform: "perspective(900px) translateY(0) rotateY(0deg) rotateX(0deg)",
+                    boxShadow: isFocus
+                        ? "0 0 0 1px var(--rarity-border, rgba(24, 216, 245, 0.28)), 0 0 18px var(--rarity-glow, rgba(24, 216, 245, 0.14)), inset 0 0 10px var(--rarity-glow, rgba(24, 216, 245, 0.12))"
+                        : "0 0 13px var(--rarity-glow, rgba(24, 216, 245, 0.14))",
+                    borderRadius: isFocus ? "5px" : "4px",
+                },
+            ],
+            timing
+        )
+    );
+
+    animations.push(
+        sheen.animate(
+            [
+                { transform: "translateX(-115%)", opacity: 0 },
+                { transform: "translateX(0%)", opacity: 0.9, offset: 0.45 },
+                { transform: "translateX(115%)", opacity: 0 },
+            ],
+            timing
+        )
+    );
+
+    const relCenter = (elRect, cardRect) => ({
+        x: (elRect.left + elRect.width / 2) - cardRect.left - bLeft,
+        y: (elRect.top + elRect.height / 2) - cardRect.top - bTop,
     });
-    const animations = [animation];
 
-    const targetCard = destHost || destCard;
-    if (targetCard && typeof targetCard.animate === "function") {
-        const revealDelay = delay + Math.round(duration * 0.60);
-        const revealDuration = Math.round(duration * 0.52);
-        const isFocusCard = targetCard === focusItem;
-        const offsetX = enterDir ? -enterDir * 16 : 0;
-
-        const cardKeyframes = isFocusCard
-            ? [
-                { opacity: 0, transform: "translateY(10px) scale(0.91)" },
-                { opacity: 1, transform: "translateY(-1px) scale(1.022)", offset: 0.58 },
-                { opacity: 1, transform: "translateY(0.5px) scale(0.994)", offset: 0.82 },
-                { opacity: 1, transform: "translateY(0) scale(1)" },
-            ]
-            : [
-                { opacity: 0, transform: `translate3d(${offsetX}px, 4px, 0) scale(0.93)` },
-                { opacity: 1, transform: `translate3d(${(offsetX * -0.1).toFixed(1)}px, 0, 0) scale(1.018)`, offset: 0.60 },
-                { opacity: 1, transform: "translate3d(0, 0, 0) scale(1)" },
-            ];
-
+    const mountGlideElement = (el, startRect, destRect, startScale = 1) => {
+        el.style.width = `${destRect.width.toFixed(2)}px`;
+        el.style.height = `${destRect.height.toFixed(2)}px`;
+        surface.append(el);
+        const sPos = relCenter(startRect, startCardRect);
+        const dPos = relCenter(destRect, destCardRect);
+        const sx = sPos.x - destRect.width / 2;
+        const sy = sPos.y - destRect.height / 2;
+        const ex = dPos.x - destRect.width / 2;
+        const ey = dPos.y - destRect.height / 2;
         animations.push(
-            targetCard.animate(cardKeyframes, {
-                duration: revealDuration,
-                delay: revealDelay,
-                easing: "cubic-bezier(.22, 1, .36, 1)",
-                fill: "backwards",
-            })
+            el.animate(
+                [
+                    { transform: `translate3d(${sx.toFixed(2)}px, ${sy.toFixed(2)}px, 0) scale(${startScale.toFixed(4)})` },
+                    { transform: `translate3d(${ex.toFixed(2)}px, ${ey.toFixed(2)}px, 0) scale(1)` },
+                ],
+                timing
+            )
         );
+    };
 
-        const textSelector = isFocusCard
-            ? ".focus-rarity, .focus-name, .focus-category, .focus-source"
-            : ".node-copy, .node-quantity, .unlock-tag";
-        const textOffsetX = enterDir ? -enterDir * 8 : -6;
-        const textKeyframes = isFocusCard
-            ? [
-                { opacity: 0, transform: "translateY(6px)" },
-                { opacity: 1, transform: "translateY(0)" },
-            ]
-            : [
-                { opacity: 0, transform: `translateX(${textOffsetX}px)` },
-                { opacity: 1, transform: "translateX(0)" },
-            ];
+    const iconEl = createItemIcon(item, isFocus ? "morph-el focus-icon morph-icon" : "morph-el node-icon morph-icon", true);
+    mountGlideElement(iconEl, startIconRect, destIconRect, startIconRect.width / destIconRect.width);
 
-        targetCard.querySelectorAll(textSelector).forEach((el, index) => {
-            if (typeof el.animate !== "function") return;
+    if (destSnap.nameRect) {
+        const nameEl = document.createElement("span");
+        nameEl.className = isFocus ? "morph-el morph-name focus-name" : "morph-el morph-name node-name";
+        nameEl.textContent = item.name;
+        const sNameRect = (!fromCompact && startSnap.nameRect) ? startSnap.nameRect : destSnap.nameRect;
+        const fontRatio = (!fromCompact && startSnap.nameFontSize)
+            ? startSnap.nameFontSize / destSnap.nameFontSize
+            : 0.88;
+        const widthRatio = fromCompact
+            ? 0.85
+            : Math.min(1.15, (sNameRect.width * 1.05) / destSnap.nameRect.width);
+        const startScale = Math.max(0.65, Math.min(1.15, Math.min(fontRatio, widthRatio)));
+        mountGlideElement(nameEl, sNameRect, destSnap.nameRect, startScale);
+    }
+
+    if (destSnap.catRect && item.category) {
+        const catEl = document.createElement("span");
+        catEl.className = isFocus ? "morph-el morph-cat focus-category" : "morph-el morph-cat node-meta";
+        catEl.textContent = item.category;
+        const sCatRect = (!fromCompact && startSnap.catRect) ? startSnap.catRect : destSnap.catRect;
+        const fontRatio = (!fromCompact && startSnap.catFontSize)
+            ? startSnap.catFontSize / destSnap.catFontSize
+            : 0.88;
+        const startScale = Math.max(0.7, Math.min(1.15, fontRatio));
+        mountGlideElement(catEl, sCatRect, destSnap.catRect, startScale);
+    }
+
+    if (isFocus) {
+        const mountDetail = (className, text, destRect) => {
+            if (!destRect || !text) return;
+            const detailEl = document.createElement("span");
+            detailEl.className = `morph-el ${className}`;
+            detailEl.textContent = text;
+            detailEl.style.width = `${Math.ceil(destRect.width) + 2}px`;
+            surface.append(detailEl);
+            const left = destRect.left - destCardRect.left - bLeft;
+            const top = destRect.top - destCardRect.top - bTop;
             animations.push(
-                el.animate(textKeyframes, {
-                    duration: 220,
-                    delay: delay + Math.round(duration * 0.68) + index * 22,
-                    easing: "cubic-bezier(.22, 1, .36, 1)",
-                    fill: "backwards",
-                })
+                detailEl.animate(
+                    [
+                        { opacity: 0, transform: `translate3d(${left.toFixed(2)}px, ${(top + 4).toFixed(2)}px, 0)` },
+                        { opacity: 0, transform: `translate3d(${left.toFixed(2)}px, ${(top + 4).toFixed(2)}px, 0)`, offset: 0.46 },
+                        { opacity: 1, transform: `translate3d(${left.toFixed(2)}px, ${top.toFixed(2)}px, 0)` },
+                    ],
+                    timing
+                )
             );
-        });
+        };
+        mountDetail("focus-rarity", item.rarity, destSnap.rarityRect);
+        mountDetail("focus-source", "Wiki source revision ↗", destSnap.sourceRect);
     }
 
     let cleaned = false;
@@ -670,26 +891,259 @@ function launchJumpFlight({
     const cleanup = (landed = false) => {
         if (cleaned) return;
         cleaned = true;
+        for (const anim of animations) anim.cancel();
+        destCard.style.visibility = "";
+        frame.remove();
         if (landed) {
-            animation.cancel();
-        } else {
-            for (const anim of animations) anim.cancel();
-        }
-        destIcon.style.visibility = "";
-        token.remove();
-        if (landed && destCard) {
             destCard.classList.add("has-landed");
-            landingTimer = window.setTimeout(() => destCard.classList.remove("has-landed"), 440);
+            landingTimer = window.setTimeout(() => destCard.classList.remove("has-landed"), 920);
         } else {
             window.clearTimeout(landingTimer);
-            if (destCard) destCard.classList.remove("has-landed");
+            destCard.classList.remove("has-landed");
         }
     };
 
-    animation.onfinish = () => cleanup(true);
-    animation.oncancel = () => cleanup(false);
+    frameAnim.onfinish = () => cleanup(true);
+    frameAnim.oncancel = () => cleanup(false);
     activeFlightCleanups.push(() => cleanup(false));
     return duration;
+}
+
+function buildFocusFaceContent(item) {
+    const icon = createItemIcon(item, "focus-icon", true);
+    const rarity = document.createElement("span");
+    rarity.className = "focus-rarity";
+    rarity.textContent = item.rarity;
+    const name = document.createElement("strong");
+    name.className = "focus-name";
+    name.textContent = item.name;
+    const category = document.createElement("span");
+    category.className = "focus-category";
+    category.textContent = item.category;
+    const source = document.createElement("span");
+    source.className = "focus-source";
+    source.textContent = "Wiki source revision ↗";
+    return [icon, rarity, name, category, source];
+}
+
+function buildRowFaceContent(item) {
+    const icon = createItemIcon(item, "node-icon", true);
+    const copy = document.createElement("span");
+    copy.className = "node-copy";
+    const name = document.createElement("span");
+    name.className = "node-name";
+    name.textContent = item.name;
+    const meta = document.createElement("span");
+    meta.className = "node-meta";
+    meta.textContent = item.category;
+    copy.append(name, meta);
+    return [icon, copy];
+}
+
+function buildTerminalBackContent() {
+    const pill = document.createElement("span");
+    pill.className = "spectrum-pill";
+    for (let i = 0; i < 4; i++) {
+        pill.append(document.createElement("span"));
+    }
+    const tag = document.createElement("span");
+    tag.className = "terminal-back-tag";
+    tag.textContent = "SPERANZA // INTEL";
+    return [pill, tag];
+}
+
+function launchCardFlipTransition({
+    item,
+    startSnap,
+    destCard,
+    isFocus = false,
+    isOutgoing = false,
+    delay = 0,
+}) {
+    const destSnap = captureCardSnapshot(destCard);
+    if (!destSnap || !destSnap.iconRect) return 0;
+
+    const { cardRect: destCardRect } = destSnap;
+    if (destCardRect.bottom < -80 || destCardRect.top > window.innerHeight + 80) {
+        return 0;
+    }
+
+    const fromCompact = !startSnap || !startSnap.cardRect;
+    const compactW = Math.min(destCardRect.width * 0.78, 190);
+    const compactH = Math.min(destCardRect.height * 0.82, 165);
+    const startCardRect = fromCompact
+        ? {
+            left: destCardRect.left + (destCardRect.width - compactW) / 2,
+            top: destCardRect.top + (destCardRect.height - compactH) / 2,
+            width: compactW,
+            height: compactH,
+        }
+        : startSnap.cardRect;
+
+    const dx = destCardRect.left + destCardRect.width / 2 - (startCardRect.left + startCardRect.width / 2);
+    const dy = destCardRect.top + destCardRect.height / 2 - (startCardRect.top + startCardRect.height / 2);
+    const dw = Math.abs(destCardRect.width - startCardRect.width);
+    const dh = Math.abs(destCardRect.height - startCardRect.height);
+    const dist = Math.hypot(dx, dy);
+    if (!fromCompact && dist < 8 && dw < 8 && dh < 8) {
+        return 0;
+    }
+
+    const duration = fromCompact
+        ? 270
+        : Math.round(Math.min(390, Math.max(290, 245 + dist * 0.22)));
+    const flipDir = Math.abs(dx) > 16 ? Math.sign(dx) : 1;
+
+    const frame = document.createElement("div");
+    frame.className = isOutgoing ? "morph-frame is-flip is-outgoing" : "morph-frame is-flip";
+    frame.dataset.rarity = (item.rarity || "unknown").toLowerCase();
+    frame.setAttribute("aria-hidden", "true");
+
+    const rotor = document.createElement("div");
+    rotor.className = "flip-rotor";
+
+    const createFace = (roleClass, contentNodes, withSheen = false) => {
+        const face = document.createElement("div");
+        face.className = `flip-face ${roleClass}`;
+        const inner = document.createElement("div");
+        inner.className = "flip-face-inner";
+        inner.append(...contentNodes);
+        if (withSheen) {
+            const sheen = document.createElement("div");
+            sheen.className = "morph-sheen";
+            inner.append(sheen);
+        }
+        face.append(inner);
+        return face;
+    };
+
+    let frontFace;
+    let backFace;
+    if (isOutgoing) {
+        frontFace = createFace("flip-face-front is-focus-face", buildFocusFaceContent(item));
+        backFace = createFace("flip-face-back is-row-face", buildRowFaceContent(item), true);
+    } else {
+        frontFace = fromCompact
+            ? createFace("flip-face-front is-terminal-back", buildTerminalBackContent())
+            : createFace("flip-face-front is-row-face", buildRowFaceContent(item));
+        backFace = createFace("flip-face-back is-focus-face", buildFocusFaceContent(item), true);
+    }
+
+    rotor.append(frontFace, backFace);
+    frame.append(rotor);
+
+    if (typeof frame.animate !== "function" || typeof rotor.animate !== "function") {
+        return 0;
+    }
+
+    document.body.append(frame);
+    destCard.style.visibility = "hidden";
+
+    const animations = [];
+    const posTiming = { duration, delay, easing: "cubic-bezier(.22, 1, .36, 1)", fill: "both" };
+    const flipTiming = { duration, delay, easing: "cubic-bezier(.25, .85, .32, 1)", fill: "both" };
+
+    const frameAnim = frame.animate(
+        [
+            {
+                transform: `translate3d(${startCardRect.left.toFixed(2)}px, ${startCardRect.top.toFixed(2)}px, 0)`,
+                width: `${startCardRect.width.toFixed(2)}px`,
+                height: `${startCardRect.height.toFixed(2)}px`,
+            },
+            {
+                transform: `translate3d(${destCardRect.left.toFixed(2)}px, ${destCardRect.top.toFixed(2)}px, 0)`,
+                width: `${destCardRect.width.toFixed(2)}px`,
+                height: `${destCardRect.height.toFixed(2)}px`,
+            },
+        ],
+        posTiming
+    );
+    animations.push(frameAnim);
+
+    animations.push(
+        rotor.animate(
+            [
+                { transform: "translateY(0) scale(1) rotateY(0deg)" },
+                { transform: `translateY(-7px) scale(1.04) rotateY(${flipDir * 90}deg)`, offset: 0.48 },
+                { transform: `translateY(0) scale(1) rotateY(${flipDir * 180}deg)` },
+            ],
+            flipTiming
+        )
+    );
+
+    const shadowFrames = [
+        { boxShadow: "0 8px 20px rgba(0, 0, 0, 0.36)" },
+        { boxShadow: "0 24px 48px rgba(0, 0, 0, 0.68)", offset: 0.48 },
+        { boxShadow: "0 10px 26px rgba(0, 0, 0, 0.4)" },
+    ];
+    const backShadowFrames = [
+        {
+            boxShadow: isFocus
+                ? "0 0 0 0 transparent, 0 8px 20px rgba(0, 0, 0, 0.36), inset 0 0 0 transparent"
+                : "0 8px 20px rgba(0, 0, 0, 0.36)",
+        },
+        {
+            boxShadow: isFocus
+                ? "0 0 0 0 transparent, 0 24px 48px rgba(0, 0, 0, 0.68), inset 0 0 0 transparent"
+                : "0 24px 48px rgba(0, 0, 0, 0.68)",
+            offset: 0.48,
+        },
+        {
+            boxShadow: isFocus
+                ? "0 0 0 0 transparent, 0 14px 32px rgba(0, 0, 0, 0.48), inset 0 0 0 transparent"
+                : "0 14px 32px rgba(0, 0, 0, 0.48)",
+            offset: 0.74,
+        },
+        {
+            boxShadow: isFocus
+                ? "0 0 0 1px var(--rarity-border, rgba(24, 216, 245, 0.28)), 0 0 18px var(--rarity-glow, rgba(24, 216, 245, 0.14)), inset 0 0 10px var(--rarity-glow, rgba(24, 216, 245, 0.12))"
+                : "0 0 13px var(--rarity-glow, rgba(24, 216, 245, 0.14))",
+        },
+    ];
+    animations.push(frontFace.animate(shadowFrames, flipTiming));
+    animations.push(backFace.animate(backShadowFrames, flipTiming));
+
+    const sheen = backFace.querySelector(".morph-sheen");
+    if (sheen) {
+        animations.push(
+            sheen.animate(
+                [
+                    { transform: "translateX(-115%)", opacity: 0 },
+                    { transform: "translateX(-90%)", opacity: 0, offset: 0.45 },
+                    { transform: "translateX(115%)", opacity: 0.9 },
+                ],
+                flipTiming
+            )
+        );
+    }
+
+    let cleaned = false;
+    let landingTimer = 0;
+    const cleanup = (landed = false) => {
+        if (cleaned) return;
+        cleaned = true;
+        for (const anim of animations) anim.cancel();
+        destCard.style.visibility = "";
+        frame.remove();
+        if (landed) {
+            destCard.classList.add("has-landed");
+            landingTimer = window.setTimeout(() => destCard.classList.remove("has-landed"), 920);
+        } else {
+            window.clearTimeout(landingTimer);
+            destCard.classList.remove("has-landed");
+        }
+    };
+
+    frameAnim.onfinish = () => cleanup(true);
+    frameAnim.oncancel = () => cleanup(false);
+    activeFlightCleanups.push(() => cleanup(false));
+    return duration;
+}
+
+function launchCardTransition(options) {
+    return getCardTransitionStyle() === "flip"
+        ? launchCardFlipTransition(options)
+        : launchPhysicalCardMorph(options);
 }
 
 function createItemIcon(item, className, eager = false) {
@@ -744,6 +1198,9 @@ function showStatus(heading, message, isError = false, isLoading = false) {
     statusMessage.append(icon, content);
     tree.hidden = true;
     treeHint.hidden = true;
+    if (!currentItemName) {
+        input.placeholder = DEFAULT_SEARCH_PLACEHOLDER;
+    }
 }
 
 function renderNode(node, parent, includeChildren = true, directBadge = "DIRECT") {
@@ -752,14 +1209,18 @@ function renderNode(node, parent, includeChildren = true, directBadge = "DIRECT"
     const button = document.createElement("button");
     button.className = includeChildren ? "branch-row" : "branch-row direct-branch-row";
     button.type = "button";
+    const rarityKey = (node.rarity || "unknown").toLowerCase();
+    const rarityLabel = node.rarity || "Unknown";
     button.dataset.itemName = node.name;
-    let ariaLabel = `View ${node.name}`;
+    button.dataset.rarity = rarityKey;
+    button.title = `${node.name} · ${rarityLabel} · ${node.category}`;
+    let ariaLabel = `View ${node.name} (${rarityLabel})`;
     if (!includeChildren && directBadge === "BLUEPRINT") {
-        ariaLabel = `View ${node.name}, required blueprint`;
+        ariaLabel = `View ${node.name} (${rarityLabel}), required blueprint`;
     } else if (node.relation === "unlocks") {
-        ariaLabel = `View ${node.name}, unlocked by this blueprint`;
+        ariaLabel = `View ${node.name} (${rarityLabel}), unlocked by this blueprint`;
     } else if (node.quantity) {
-        ariaLabel = `View ${node.name}, quantity ${node.quantity}`;
+        ariaLabel = `View ${node.name} (${rarityLabel}), quantity ${node.quantity}`;
     }
     button.setAttribute("aria-label", ariaLabel);
     button.addEventListener("click", () => selectItem(node.name, button));
@@ -808,6 +1269,7 @@ function renderNodes(nodes, container, emptyMessage) {
 function appendDirectCard(container, item, badgeText, extraClass = "") {
     const directCard = document.createElement("div");
     directCard.className = extraClass ? `direct-ingredient ${extraClass}` : "direct-ingredient";
+    directCard.dataset.rarity = (item.rarity || "unknown").toLowerCase();
     renderNode(item, directCard, false, badgeText);
 
     if (item.children && item.children.length) {
@@ -924,8 +1386,12 @@ function renderItem(item, data) {
 async function selectItem(name, sourceEl = null) {
     const requestId = ++selectionRequest;
     cancelActiveFlights();
-    input.value = name;
+    input.value = "";
+    updateSearchClearVisibility();
     suggestions.hidden = true;
+    if (document.activeElement === input) {
+        input.blur();
+    }
     const hasCurrentTree = !tree.hidden;
     const fromNonIngredients = Boolean(nonIngredientsView && !nonIngredientsView.hidden);
     const fromStarterGrid = !hasCurrentTree && !fromNonIngredients && !emptyState.hidden && !starterItems.hidden;
@@ -936,10 +1402,10 @@ async function selectItem(name, sourceEl = null) {
             : null);
 
     const sourceNode = sourceEl || (fromStarterGrid ? matchedStarter : null);
-    const sourceIcon = getIconFrame(sourceNode);
-    let sourceRect = sourceIcon ? sourceIcon.getBoundingClientRect() : null;
-    if (sourceRect && (sourceRect.width <= 0 || sourceRect.bottom < -80 || sourceRect.top > window.innerHeight + 80)) {
-        sourceRect = null;
+    const sourceCard = getCardFrame(sourceNode);
+    let sourceSnap = captureCardSnapshot(sourceCard);
+    if (sourceSnap && (sourceSnap.cardRect.bottom < -80 || sourceSnap.cardRect.top > window.innerHeight + 80)) {
+        sourceSnap = null;
     }
 
     let jumpDirection = 0;
@@ -968,6 +1434,8 @@ async function selectItem(name, sourceEl = null) {
 
         clearStarterTransitionState();
         renderItem(data.item, data);
+        input.placeholder = `Viewing ${data.item.name} — search another…`;
+        pushRecentItem(data.item.name);
         tree.removeAttribute("aria-busy");
 
         if (workspace && (fromNonIngredients || focusItem.getBoundingClientRect().top < 0)) {
@@ -975,34 +1443,21 @@ async function selectItem(name, sourceEl = null) {
             if (wsRect.top < 0) {
                 window.scrollTo({ top: Math.max(0, window.scrollY + wsRect.top - 18), behavior: "auto" });
             }
-            if (sourceRect) {
-                const clampedTop = Math.min(window.innerHeight - 80, Math.max(20, sourceRect.top));
-                sourceRect = {
-                    left: sourceRect.left,
-                    top: clampedTop,
-                    width: sourceRect.width,
-                    height: sourceRect.height,
-                    right: sourceRect.left + sourceRect.width,
-                    bottom: clampedTop + sourceRect.height,
-                };
+            if (sourceSnap && sourceSnap.cardRect) {
+                const clampedTop = Math.min(window.innerHeight - 80, Math.max(20, sourceSnap.cardRect.top));
+                sourceSnap = shiftSnapshotY(sourceSnap, clampedTop - sourceSnap.cardRect.top);
             }
         }
 
         const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
         if (!prefersReducedMotion) {
-            let incomingDuration = 0;
-            const destFocusIcon = focusItem.querySelector(".focus-icon");
-            if (sourceRect && destFocusIcon) {
-                incomingDuration = launchJumpFlight({
-                    item: data.item,
-                    startRect: sourceRect,
-                    destIcon: destFocusIcon,
-                    destCard: focusItem,
-                    destHost: focusItem,
-                    delay: 0,
-                    arcScale: 1,
-                });
-            }
+            const incomingDuration = launchCardTransition({
+                item: data.item,
+                startSnap: sourceSnap,
+                destCard: focusItem,
+                isFocus: true,
+                delay: 0,
+            });
 
             if (outgoingFocus && outgoingFocus.name !== data.item.name) {
                 const preferredPanel = jumpDirection === 1
@@ -1011,19 +1466,14 @@ async function selectItem(name, sourceEl = null) {
                         ? ingredientsTree
                         : null;
                 const destRow = findDestinationRow(outgoingFocus.name, preferredPanel);
-                const destRowIcon = destRow ? getIconFrame(destRow) : null;
-                if (destRowIcon) {
-                    const destRowRect = destRowIcon.getBoundingClientRect();
-                    const destHost = destRow.closest(".direct-ingredient") || destRow;
-                    launchJumpFlight({
+                if (destRow) {
+                    const destHost = getCardFrame(destRow);
+                    launchCardTransition({
                         item: outgoingFocus.item,
-                        startRect: outgoingFocus.rect,
-                        destIcon: destRowIcon,
-                        destCard: destRow,
-                        destHost,
-                        enterDir: jumpDirection || Math.sign(destRowRect.left - outgoingFocus.rect.left),
-                        delay: 20,
-                        arcScale: 0.75,
+                        startSnap: outgoingFocus,
+                        destCard: destHost,
+                        isOutgoing: true,
+                        delay: 15,
                     });
                 }
             }
@@ -1039,7 +1489,7 @@ async function selectItem(name, sourceEl = null) {
                         ],
                         {
                             duration: 280,
-                            delay: Math.round(incomingDuration * 0.66),
+                            delay: Math.round(incomingDuration * 0.65),
                             easing: "cubic-bezier(.22, 1, .36, 1)",
                             fill: "backwards",
                         }
@@ -1063,79 +1513,310 @@ async function selectItem(name, sourceEl = null) {
     }
 }
 
-function renderSuggestions(items) {
+function updateSearchClearVisibility() {
+    if (searchClear) {
+        searchClear.hidden = input.value.length === 0;
+    }
+}
+
+function buildHighlightedName(name, query) {
+    const fragment = document.createDocumentFragment();
+    const trimmedQuery = (query || "").trim();
+    if (!trimmedQuery) {
+        fragment.append(document.createTextNode(name));
+        return fragment;
+    }
+
+    const lowerName = name.toLowerCase();
+    const lowerQuery = trimmedQuery.toLowerCase();
+    let ranges = [];
+
+    const directIdx = lowerName.indexOf(lowerQuery);
+    if (directIdx !== -1) {
+        ranges.push([directIdx, directIdx + lowerQuery.length]);
+    } else {
+        const tokenMatches = [...name.matchAll(/[a-z0-9]+/gi)];
+        const nameTokens = tokenMatches.map((match) => match[0].toLowerCase());
+        const queryTokens = lowerQuery.match(/[a-z0-9]+/g) || [];
+        const compactQuery = queryTokens.join("");
+        const initials = nameTokens.map((token) => token[0]).join("");
+
+        if (compactQuery.length >= 2 && tokenMatches.length >= 2 && initials.startsWith(compactQuery)) {
+            for (let i = 0; i < compactQuery.length; i++) {
+                const start = tokenMatches[i].index;
+                ranges.push([start, start + 1]);
+            }
+        } else if (queryTokens.length >= 2 && matchesOrderedPrefixes(queryTokens, nameTokens)) {
+            let tokenIdx = 0;
+            for (const queryToken of queryTokens) {
+                while (tokenIdx < nameTokens.length && !nameTokens[tokenIdx].startsWith(queryToken)) {
+                    tokenIdx++;
+                }
+                if (tokenIdx < tokenMatches.length) {
+                    const start = tokenMatches[tokenIdx].index;
+                    ranges.push([start, start + queryToken.length]);
+                    tokenIdx++;
+                }
+            }
+        }
+    }
+
+    if (!ranges.length) {
+        fragment.append(document.createTextNode(name));
+        return fragment;
+    }
+
+    let cursor = 0;
+    for (const [start, end] of ranges) {
+        if (start > cursor) {
+            fragment.append(document.createTextNode(name.slice(cursor, start)));
+        }
+        const mark = document.createElement("mark");
+        mark.className = "match-highlight";
+        mark.textContent = name.slice(start, end);
+        fragment.append(mark);
+        cursor = end;
+    }
+    if (cursor < name.length) {
+        fragment.append(document.createTextNode(name.slice(cursor)));
+    }
+    return fragment;
+}
+
+function renderSuggestions(items, { query = "", isRecent = false, heading = "" } = {}) {
     suggestions.replaceChildren();
-    activeSuggestion = -1;
-    for (const item of items) {
+    if (!items.length) {
+        activeSuggestion = -1;
+        suggestions.hidden = true;
+        return;
+    }
+
+    if (heading) {
+        const header = document.createElement("div");
+        header.className = "suggestions-header";
+        const label = document.createElement("span");
+        label.textContent = heading;
+        header.append(label);
+        if (isRecent) {
+            const clearBtn = document.createElement("button");
+            clearBtn.type = "button";
+            clearBtn.className = "suggestions-clear-btn";
+            clearBtn.textContent = "Clear";
+            clearBtn.addEventListener("click", (event) => {
+                event.stopPropagation();
+                clearRecentItems();
+                suggestions.replaceChildren();
+                suggestions.hidden = true;
+                activeSuggestion = -1;
+                input.focus();
+            });
+            header.append(clearBtn);
+        }
+        suggestions.append(header);
+    }
+
+    activeSuggestion = isRecent ? -1 : 0;
+    items.forEach((item, index) => {
         const option = document.createElement("button");
         option.type = "button";
         option.className = "suggestion";
         option.setAttribute("role", "option");
+        option.setAttribute("aria-selected", String(index === activeSuggestion));
+
         const info = document.createElement("span");
         info.className = "suggestion-info";
         const name = document.createElement("span");
         name.className = "suggestion-name";
-        name.textContent = item.name;
+        name.append(buildHighlightedName(item.name, query));
         const icon = createItemIcon(item, "suggestion-icon");
+        info.append(icon, name);
+
+        const side = document.createElement("span");
+        side.className = "suggestion-side";
         const category = document.createElement("span");
         category.className = "suggestion-meta";
         category.textContent = item.category;
-        info.append(icon, name);
-        option.append(info, category);
+        const enterHint = document.createElement("span");
+        enterHint.className = "suggestion-enter";
+        enterHint.setAttribute("aria-hidden", "true");
+        enterHint.textContent = "↵";
+        side.append(category, enterHint);
+
+        option.append(info, side);
         option.addEventListener("click", () => selectItem(item.name, option));
         suggestions.append(option);
-    }
-    suggestions.hidden = items.length === 0;
+    });
+    suggestions.hidden = false;
 }
 
-input.addEventListener("input", () => {
+async function showRecentSuggestions() {
+    const recentRaw = loadRecentItemNames();
+    if (!recentRaw.length) {
+        suggestions.hidden = true;
+        return;
+    }
+    try {
+        const index = catalogIndex || await loadCatalog();
+        if (input.value.trim() || document.activeElement !== input) return;
+        const existing = recentRaw.filter((name) => index.items.has(name));
+        const filtered = existing.filter((name) => name !== currentItemName);
+        const names = filtered.length ? filtered : existing;
+        if (!names.length) {
+            suggestions.hidden = true;
+            return;
+        }
+        renderSuggestions(
+            names.map((name) => itemDetails(index, name)),
+            { isRecent: true, heading: "Recent items" }
+        );
+    } catch (error) {
+        suggestions.hidden = true;
+    }
+}
+
+function handleSearchInput() {
     window.clearTimeout(searchTimer);
+    updateSearchClearVisibility();
     const query = input.value.trim();
     if (!query) {
-        suggestions.hidden = true;
+        if (document.activeElement === input) {
+            showRecentSuggestions();
+        } else {
+            suggestions.hidden = true;
+        }
+        return;
+    }
+    if (catalogIndex) {
+        renderSuggestions(rankItems(catalogIndex, query), { query });
         return;
     }
     searchTimer = window.setTimeout(async () => {
         try {
             const index = await loadCatalog();
-            renderSuggestions(rankItems(index, query));
+            if (input.value.trim() === query) {
+                renderSuggestions(rankItems(index, query), { query });
+            }
         } catch (error) {
             suggestions.hidden = true;
             showStatus("Search is unavailable.", error.message, true);
         }
-    }, 140);
+    }, 0);
+}
+
+function focusSearchInput({ openRecent = false, seedChar = "" } = {}) {
+    if (searchWrap) {
+        const rect = searchWrap.getBoundingClientRect();
+        if (rect.top < 12 || rect.bottom > window.innerHeight - 12) {
+            window.scrollTo({ top: Math.max(0, window.scrollY + rect.top - 18), behavior: "auto" });
+        }
+    }
+    input.focus();
+    if (seedChar) {
+        capturedSeedChar = seedChar;
+        input.value = seedChar;
+        handleSearchInput();
+    } else if (openRecent && !input.value.trim()) {
+        showRecentSuggestions();
+    }
+}
+
+input.addEventListener("beforeinput", (event) => {
+    if (capturedSeedChar && event.inputType === "insertText" && event.data === capturedSeedChar) {
+        event.preventDefault();
+        capturedSeedChar = "";
+    }
+});
+input.addEventListener("keyup", () => {
+    capturedSeedChar = "";
+});
+input.addEventListener("blur", () => {
+    capturedSeedChar = "";
 });
 
+input.addEventListener("input", handleSearchInput);
+input.addEventListener("focus", () => {
+    if (!input.value.trim()) {
+        showRecentSuggestions();
+    }
+});
+
+if (searchClear) {
+    searchClear.addEventListener("click", () => {
+        input.value = "";
+        updateSearchClearVisibility();
+        input.focus();
+        showRecentSuggestions();
+    });
+}
+
 input.addEventListener("keydown", (event) => {
+    capturedSeedChar = "";
     const options = [...suggestions.querySelectorAll(".suggestion")];
     if (event.key === "ArrowDown" && options.length) {
         event.preventDefault();
         activeSuggestion = (activeSuggestion + 1) % options.length;
         options.forEach((option, index) => option.setAttribute("aria-selected", String(index === activeSuggestion)));
+        options[activeSuggestion].scrollIntoView({ block: "nearest" });
     } else if (event.key === "ArrowUp" && options.length) {
         event.preventDefault();
         activeSuggestion = (activeSuggestion - 1 + options.length) % options.length;
         options.forEach((option, index) => option.setAttribute("aria-selected", String(index === activeSuggestion)));
+        options[activeSuggestion].scrollIntoView({ block: "nearest" });
     } else if (event.key === "Enter") {
         event.preventDefault();
         if (activeSuggestion >= 0 && options[activeSuggestion]) options[activeSuggestion].click();
         else if (options.length) options[0].click();
         else if (input.value.trim()) selectItem(input.value.trim());
     } else if (event.key === "Escape") {
-        suggestions.hidden = true;
+        if (input.value) {
+            input.value = "";
+            updateSearchClearVisibility();
+            showRecentSuggestions();
+        } else {
+            suggestions.hidden = true;
+            input.blur();
+        }
     }
 });
 
 document.addEventListener("click", (event) => {
-    if (!event.target.closest(".search-wrap")) suggestions.hidden = true;
+    if (!event.target.closest(".search-wrap") && !event.target.closest("#quick-search-fab")) {
+        suggestions.hidden = true;
+    }
 });
 
 document.addEventListener("keydown", (event) => {
-    if (event.key === "/" && !["INPUT", "TEXTAREA", "SELECT"].includes(document.activeElement.tagName)) {
+    const activeEl = document.activeElement;
+    if (activeEl && (["INPUT", "TEXTAREA", "SELECT"].includes(activeEl.tagName) || activeEl.isContentEditable)) {
+        return;
+    }
+    if (event.key === "/") {
         event.preventDefault();
-        input.focus();
+        focusSearchInput({ openRecent: true });
+        return;
+    }
+    if (event.key.length === 1 && /[a-z0-9]/i.test(event.key) && !event.ctrlKey && !event.metaKey && !event.altKey) {
+        event.preventDefault();
+        focusSearchInput({ seedChar: event.key });
     }
 });
+
+if (quickSearchFab && searchWrap) {
+    if ("IntersectionObserver" in window) {
+        const fabObserver = new IntersectionObserver(
+            (entries) => {
+                const entry = entries[0];
+                if (!entry) return;
+                quickSearchFab.hidden = entry.isIntersecting;
+            },
+            { threshold: 0 }
+        );
+        fabObserver.observe(searchWrap);
+    }
+    quickSearchFab.addEventListener("click", () => {
+        focusSearchInput({ openRecent: true });
+    });
+}
 
 function createNonIngredientCard(item) {
     const button = document.createElement("button");

@@ -189,6 +189,26 @@ class ItemSearchTests(unittest.TestCase):
         self.assertEqual(payload["total"], len(ITEMS))
         self.assertEqual(payload["items"], expected)
 
+    def test_matches_item_initials_and_acronyms(self):
+        expected = {
+            "mc": "Mechanical Components",
+            "mp": "Metal Parts",
+            "rp": "Rubber Parts",
+            "sgp": "Simple Gun Parts",
+            "hb": "Herbal Bandage",
+            "itb": "Il Toro Blueprint",
+        }
+        for query, item_name in expected.items():
+            results = rank_items(query)
+            self.assertTrue(results, query)
+            self.assertEqual(results[0]["name"], item_name, query)
+
+    def test_matches_multi_word_prefixes(self):
+        results = rank_items("mech comp")
+
+        self.assertTrue(results)
+        self.assertEqual(results[0]["name"], "Mechanical Components")
+
 
 if __name__ == "__main__":
     unittest.main()
