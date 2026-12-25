@@ -1,0 +1,359 @@
+{
+  "routes": [
+    {
+      "id": "industrial",
+      "loot_area": "Industrial",
+      "name": "Industrial Zones",
+      "risk": "Medium",
+      "maps": ["Dam Battlegrounds", "Spaceport", "Stella Montis"],
+      "summary": "Warehouses, assembly floors, and freight depots packed with bulk crafting metals, cables, and heavy recyclables.",
+      "containers": ["Metal Crate", "Toolbox", "Industrial Locker", "Freight Container", "Factory Shelving"],
+      "tips": [
+        "Sweep floor shelving and toolboxes first—they fill fast with basic materials and recyclables.",
+        "If bag space runs tight, salvage bulky recyclables topside only when you can afford the lower yield; carry high-value pieces back to Speranza."
+      ]
+    },
+    {
+      "id": "mechanical",
+      "loot_area": "Mechanical",
+      "name": "Mechanical Areas",
+      "risk": "Medium",
+      "maps": ["Dam Battlegrounds", "Spaceport", "The Blue Gate"],
+      "summary": "Garages, maintenance bays, and vehicle yards rich in metal scrap, components, rubber, and gun parts.",
+      "containers": ["Car Hood", "Metal Crate", "Toolbox", "Generator", "Maintenance Locker"],
+      "tips": [
+        "Check open car hoods and maintenance bays along road edges for fast, low-traffic loops.",
+        "Mechanical recyclables yield strong returns back at Speranza for Weapon and Gunsmith upgrades."
+      ]
+    },
+    {
+      "id": "electrical",
+      "loot_area": "Electrical",
+      "name": "Electrical Sectors",
+      "risk": "Medium",
+      "maps": ["Dam Battlegrounds", "Spaceport", "Stella Montis"],
+      "summary": "Power plants, substations, and junction rooms offering wires, batteries, fuses, and circuit components.",
+      "containers": ["Power Distribution Box", "Generator Fuse Box", "Server Rack", "Breaker Panel", "Electrical Crate"],
+      "tips": [
+        "Follow main conduit lines inside Dam Battlegrounds and Spaceport facilities to chain fuse boxes and junction panels.",
+        "Grab electrical recyclables whenever you have spare weight—they break down cleanly into Wires and advanced components."
+      ]
+    },
+    {
+      "id": "technological",
+      "loot_area": "Technological",
+      "name": "Technological Hubs",
+      "risk": "High",
+      "maps": ["Spaceport", "Stella Montis", "Dam Battlegrounds"],
+      "summary": "Research labs, control towers, and server halls housing processors, sensors, optics, and high-tier tech parts.",
+      "containers": ["Server Rack", "Lab Console", "Oscilloscope", "Tech Crate", "Data Terminal"],
+      "tips": [
+        "Control rooms and lab wings attract geared squads—clear corners and plan an exit before looting racks.",
+        "Many high-value tech recyclables double as quest or workshop items, so check Crafty before breaking them down."
+      ]
+    },
+    {
+      "id": "residential",
+      "loot_area": "Residential",
+      "name": "Residential Sectors",
+      "risk": "Low",
+      "maps": ["Buried City", "The Blue Gate", "Dam Battlegrounds"],
+      "summary": "Apartments, houses, and courtyards ideal for solo runs—stocked with cloth, household recyclables, trinkets, and upgrade finds.",
+      "containers": ["Dresser", "Desk Drawer", "Kitchen Cabinet", "Suitcase", "Wardrobe"],
+      "tips": [
+        "Great for quiet solo or free-loadout runs: Buried City apartments pack dense drawers per room.",
+        "Watch for rare household items like Dog Collar and Alarm Clock before salvaging everything on the spot."
+      ]
+    },
+    {
+      "id": "commercial",
+      "loot_area": "Commercial",
+      "name": "Commercial Districts",
+      "risk": "Medium",
+      "maps": ["Buried City", "Spaceport"],
+      "summary": "Shops, lobbies, and office blocks with broad mixed loot—cash-value trinkets, electronics, cloth, and everyday recyclables.",
+      "containers": ["Cash Register", "Office Desk", "Filing Cabinet", "Storage Shelf", "Backroom Crate"],
+      "tips": [
+        "Backroom shelves and office desks often go unlooted after squads fight in the main plaza.",
+        "Sell excess trinkets for coins or recycle commercial electronics in Speranza for steady component income."
+      ]
+    },
+    {
+      "id": "medical",
+      "loot_area": "Medical",
+      "name": "Medical Areas",
+      "risk": "High",
+      "maps": ["Buried City", "Stella Montis", "Dam Battlegrounds"],
+      "summary": "Field hospitals, pharmacies, and clinics containing bandages, antiseptics, syringes, and regen chemicals.",
+      "containers": ["Medical Bag", "Medicine Cabinet", "Med Crate", "First Aid Box", "Lab Shelf"],
+      "tips": [
+        "Pharmacies and hospitals are frequent PvP hotspots—approach with heals ready and rotate out quickly.",
+        "Even common medical recyclables convert into Chemicals and Fabric back in Speranza."
+      ]
+    },
+    {
+      "id": "nature",
+      "loot_area": "Nature",
+      "name": "Nature & Wilderness",
+      "risk": "Low",
+      "maps": ["Dam Battlegrounds", "The Blue Gate", "Buried City"],
+      "summary": "Outer greenery, marsh edges, and rural paths where wild plants, fibers, fruit, and Assorted Seeds can be harvested.",
+      "containers": ["Wild Plant", "Wicker Basket", "Backpack", "Supply Cache", "Camp Crate"],
+      "tips": [
+        "Hug map perimeters and flooded lowlands on Dam Battlegrounds for low-contested plant harvesting loops.",
+        "Collect Assorted Seeds along the way to trade with Celeste for daily bottlenecks like Great Mullein or Wires."
+      ]
+    },
+    {
+      "id": "security",
+      "loot_area": "Security",
+      "name": "Security Outposts",
+      "risk": "High",
+      "maps": ["Spaceport", "Dam Battlegrounds", "Stella Montis", "The Blue Gate"],
+      "summary": "Checkpoints, armories, and locked rooms guarded by ARC or raiders—best source of ammo, weapon parts, and shields.",
+      "containers": ["Weapon Case", "Ammo Crate", "Security Locker", "Locked Room Cache", "Guard Desk"],
+      "tips": [
+        "Bring room keys if you have them and scout active ARC patrols before breaching locked doors.",
+        "Expect heavy PvP contestation around key rooms; consider stashing priority weapon parts in a safe pocket."
+      ]
+    },
+    {
+      "id": "arc",
+      "loot_area": "ARC",
+      "name": "ARC Wreckage & Units",
+      "risk": "High",
+      "maps": ["Dam Battlegrounds", "Buried City", "Spaceport", "The Blue Gate", "Stella Montis"],
+      "summary": "Destroyed ARC drones, turrets, and heavy walkers drop powercells, alloys, gyros, and exclusive topside cores.",
+      "containers": ["ARC Husk", "Probe Wreck", "Courier Pod", "Destroyed Drone", "Boss Core"],
+      "tips": [
+        "Heavy armor-penetrating weapons and explosives speed up kills on Bastions, Bombardiers, Leapers, and Shredders.",
+        "You can salvage high-tier ARC drops topside if overloaded, but carrying intact units to Speranza gives better yields."
+      ]
+    },
+    {
+      "id": "exodus",
+      "loot_area": "Exodus",
+      "name": "Exodus Sites",
+      "risk": "High",
+      "maps": ["Spaceport", "Stella Montis"],
+      "summary": "Launch-era hangars, rocket pads, and orbital tech zones holding high-rarity Exodus modules and amplified materials.",
+      "containers": ["Exodus Crate", "Aerospace Locker", "Hangar Case", "Launch Console"],
+      "tips": [
+        "Exodus zones concentrate late-game crafting components—go in with solid shields and an extraction plan.",
+        "Check nearby maintenance side rooms for lower-risk Exodus crates missed by rushing squads."
+      ]
+    },
+    {
+      "id": "old-world",
+      "loot_area": "Old World",
+      "name": "Old World Ruins",
+      "risk": "Medium",
+      "maps": ["Buried City", "The Blue Gate", "Dam Battlegrounds"],
+      "summary": "Pre-collapse ruins and historic interiors yielding rare relics, mechanical curios, and high-value recyclables.",
+      "containers": ["Old World Trunk", "Display Case", "Wooden Crate", "Desk Drawer", "Backroom Shelf"],
+      "tips": [
+        "Old World interiors reward thorough room sweeps—items often tuck into side shelves and upper alcoves.",
+        "Compare sell value vs. Speranza recycle output before parting with rare Old World finds."
+      ]
+    },
+    {
+      "id": "raider",
+      "loot_area": "Raider",
+      "name": "Raider Caches",
+      "risk": "Medium",
+      "maps": ["Dam Battlegrounds", "Buried City", "Spaceport", "The Blue Gate", "Stella Montis"],
+      "summary": "Hidden raider stashes, camp bags, and drop pods packed with practical survival gear, ammo, and field parts.",
+      "containers": ["Raider Cache", "Supply Bag", "Duffel Bag", "Camp Crate"],
+      "tips": [
+        "Listen for audio cues and watch off-trail rock ledges and ruins for tucked-away Raider Caches.",
+        "Ideal mid-run resupply stops when you need quick bandages, ammo, or spare crafting bits before extracting."
+      ]
+    }
+  ],
+  "items": {
+    "Metal Parts": {
+      "best_method": "Scavenge Industrial & Mechanical containers, or recycle metal scrap in Speranza",
+      "summary": "The single most heavily used basic material in Crafty. You can collect it almost everywhere, but Industrial and Mechanical sweeps plus Speranza recycling fill stacks fastest.",
+      "tips": [
+        "Prioritize Metal Crates, Car Hoods, and Server Racks along your normal extraction path.",
+        "Scrappy passively brings back Metal Parts between raids—upgrade Scrappy early for steady free income.",
+        "Buy from Celeste if you are a handful short for Gunsmith 1 or Refiner 1."
+      ],
+      "recommended_recyclables": ["ARC Performance Steel", "Garlic Press", "Rusted Tools"],
+      "route_ids": ["industrial", "mechanical", "electrical", "technological"]
+    },
+    "Rubber Parts": {
+      "best_method": "Loot Mechanical & Industrial zones and recycle rubber-heavy scrap",
+      "summary": "Core crafting input for Mechanical Components, weapon parts, and utility gear. Industrial depots and garage yards are the most consistent farming loops.",
+      "tips": [
+        "Hit maintenance bays and car yards for fast Rubber Parts alongside Metal Parts.",
+        "Check Scrappy and Celeste between raids to top off small crafting deficits."
+      ],
+      "recommended_recyclables": ["Rubber Pad", "ARC Flex Rubber", "Steel Cable"],
+      "route_ids": ["mechanical", "industrial"]
+    },
+    "Wires": {
+      "best_method": "Electrical/Technological rooms (Server Racks & Fuse Boxes) or recycling electronics",
+      "summary": "A constant bottleneck for weapon mods, quests, and Expeditions. Chain Electrical panels in Dam Battlegrounds or Spaceport, and haul intact electronics back to Speranza.",
+      "tips": [
+        "Sweep Server Racks, Power Distribution Boxes, and Generator Fuse Boxes inside power plants.",
+        "Celeste sells up to 10 Wires per day for Assorted Seeds—worth grabbing every reset if you craft mods often.",
+        "Avoid salvaging electronics topside when you have space; recycling in Speranza yields noticeably more Wires."
+      ],
+      "recommended_recyclables": ["Portable TV", "Power Cable", "Cooling Fan", "Acoustic Guitar"],
+      "route_ids": ["electrical", "technological"]
+    },
+    "Mechanical Components": {
+      "best_method": "Craft at Refiner 1 (7 Metal Parts + 3 Rubber Parts) or loot Mechanical & heavy ARC drops",
+      "summary": "Workhorse refined material for weapons, repairs, and Gunsmith upgrades. Crafting from raw Metal and Rubber Parts is reliable, while heavy ARC kills drop them directly.",
+      "tips": [
+        "Refiner 1 converts excess Metal Parts and Rubber Parts into Mechanical Components with zero combat risk.",
+        "Hunting heavy ARC units (Bastion, Bombardier, Leaper, Shredder) drops intact Mechanical Components alongside rare cores.",
+        "Recycling Shredder Gyro yields 2 Mechanical Components each—even salvaging topside gives 2."
+      ],
+      "recommended_recyclables": ["Shredder Gyro"],
+      "route_ids": ["mechanical", "arc", "industrial"]
+    },
+    "Il Toro": {
+      "best_method": "Unlock Il Toro Blueprint (Research Points + Shredder Gyro), then craft or loot Security cases",
+      "summary": "Hard-hitting pump-action shotgun. You will need the Il Toro Blueprint before crafting it, which makes farming Shredder Gyros and Research Points the main bottleneck.",
+      "tips": [
+        "Focus on farming Shredder Gyros from Shredders to complete the Il Toro Blueprint unlock.",
+        "Check Security outposts and locked rooms for a chance to extract one intact without crafting."
+      ],
+      "recommended_recyclables": [],
+      "route_ids": ["security", "arc"]
+    },
+    "Herbal Bandage": {
+      "best_method": "Craft from Great Mullein + Durable Cloth (or Fabric) at base",
+      "summary": "Reliable healing staple with two recipe paths. Keep a small stock of Great Mullein and Fabric/Durable Cloth on hand so you never run out between raids.",
+      "tips": [
+        "Farm Nature edges for Great Mullein and Residential drawers for Fabric.",
+        "Compare the two recipe options in the tree—use whichever cloth stock you have more of."
+      ],
+      "recommended_recyclables": [],
+      "route_ids": ["nature", "medical", "residential"]
+    },
+    "ARC Powercell": {
+      "best_method": "Destroy common ARC drones/machines or recycle Advanced ARC Powercells",
+      "summary": "Drops across all ARC enemies and doubles as an emergency shield recharge item. Easy to stock up while completing normal topside routes.",
+      "tips": [
+        "Clear patrols of smaller ARC drones along extraction paths for quick, low-risk drops.",
+        "Recycling an Advanced ARC Powercell in Speranza breaks it down into 2 standard ARC Powercells."
+      ],
+      "recommended_recyclables": ["Advanced ARC Powercell"],
+      "route_ids": ["arc"]
+    },
+    "Advanced ARC Powercell": {
+      "best_method": "Hunt medium/heavy ARC units and loot ARC husks",
+      "summary": "Higher-tier ARC power source used in advanced gear and also recyclable into standard ARC Powercells when you need quick shield materials.",
+      "tips": [
+        "Bring anti-armor weapons and cover when farming larger ARC targets.",
+        "Only recycle these into basic ARC Powercells when you are genuinely out of normal drops."
+      ],
+      "recommended_recyclables": [],
+      "route_ids": ["arc"]
+    },
+    "Great Mullein": {
+      "best_method": "Harvest wild plants in Nature zones or buy daily stock from Celeste",
+      "summary": "Signature medical herb needed for Herbal Bandages, quests, and projects. Quick to farm along quiet map edges where other raiders rarely linger.",
+      "tips": [
+        "Check flooded outskirts, Backpacks, and Wicker Baskets on Dam Battlegrounds and The Blue Gate.",
+        "Celeste sells 10 per day for 5 Assorted Seeds each—an effortless supplement during busy sessions.",
+        "Save spare Great Mullein rather than recycling it into just 1–2 Assorted Seeds."
+      ],
+      "recommended_recyclables": [],
+      "route_ids": ["nature", "medical"]
+    },
+    "Plastic Parts": {
+      "best_method": "Sweep Industrial/Residential containers and recycle common household scrap",
+      "summary": "Foundational material used across gadgets, ammo, and utility crafting. Easy to gather alongside Metal and Rubber Parts on any general loot run.",
+      "tips": [
+        "Recyclables like Alarm Clock (6× Plastic Parts in Speranza) are great weight-to-yield carries.",
+        "Use Speranza recycling over topside salvaging to avoid throwing away bonus Plastic Parts."
+      ],
+      "recommended_recyclables": ["ARC Synthetic Resin", "Cooling Fan", "Alarm Clock"],
+      "route_ids": ["industrial", "residential", "commercial"]
+    },
+    "Fabric": {
+      "best_method": "Loot Residential dressers/suitcases and recycle cloth-based items",
+      "summary": "Core medical and gear material needed for Durable Cloth and bandages. Quiet apartment loops yield stacks fast with minimal PvP risk.",
+      "tips": [
+        "Run Buried City residential buildings on low-cost kits to fill Fabric stacks safely.",
+        "Dog Collar recycles into 8 Fabric in Speranza, though you should keep at least one for Scrappy 2."
+      ],
+      "recommended_recyclables": ["ARC Thermo Lining", "Torn Blanket", "Tattered Clothes"],
+      "route_ids": ["residential", "commercial"]
+    },
+    "Chemicals": {
+      "best_method": "Check Medical bags/cabinets and Industrial storage crates",
+      "summary": "Key ingredient for regen items, utility gear, and explosives. Medical wings give the highest density, while Industrial zones offer lower-risk filler.",
+      "tips": [
+        "Carry spare Adrenaline Shots or small meds only if you plan to recycle extras in Speranza.",
+        "Approach Medical zones late in a raid or clear carefully—every squad checks pharmacies."
+      ],
+      "recommended_recyclables": ["ARC Coolant", "Laboratory Reagents", "Household Cleaner"],
+      "route_ids": ["medical", "industrial"]
+    },
+    "Simple Gun Parts": {
+      "best_method": "Loot Security outposts, Weapon Cases, and recycle spare weapons",
+      "summary": "Essential weapon crafting and upkeep component. Security checkpoints and locked rooms offer the fastest direct drops.",
+      "tips": [
+        "Check weapon cases in side bunkers and outpost guard rooms before risking central hot zones.",
+        "Break down unwanted low-tier weapons in Speranza when you need a burst of gun parts."
+      ],
+      "recommended_recyclables": [],
+      "route_ids": ["security", "raider"]
+    },
+    "Shredder Gyro": {
+      "best_method": "Defeat Shredder ARC units and loot their wreckage",
+      "summary": "Rare ARC recyclable required for projects, repairs, and unlocking the Il Toro Blueprint. Also recycles cleanly into ARC Alloy and Mechanical Components.",
+      "tips": [
+        "Save at least 5 Shredder Gyros before recycling if you still need to unlock the Il Toro Blueprint.",
+        "Salvaging topside yields 2 Mechanical Components, so only salvage if you cannot extract safely."
+      ],
+      "recommended_recyclables": [],
+      "route_ids": ["arc"]
+    },
+    "Dog Collar": {
+      "best_method": "Sweep Residential apartments and houses (especially Buried City)",
+      "summary": "Rare Residential recyclable famously required for the Scrappy 2 upgrade. Easy to miss or accidentally recycle if you are clearing stash space fast.",
+      "tips": [
+        "Hold onto 1 Dog Collar until Scrappy 2 is complete—do not recycle your first find for Fabric.",
+        "Run fast Buried City apartment loops hitting dressers, desks, and cabinets."
+      ],
+      "recommended_recyclables": [],
+      "route_ids": ["residential"]
+    },
+    "Planks": {
+      "best_method": "Check Industrial warehouses and construction crates",
+      "summary": "Bulk Outpost upgrade material needed for Outpost Unlock (Stage 2) and Research Station 1.",
+      "tips": [
+        "Stock up early whenever you pass Industrial or storage rooms—you need 35 for Research Station 1 alone.",
+        "Keep a dedicated stash row until your Outpost stations are built."
+      ],
+      "recommended_recyclables": [],
+      "route_ids": ["industrial", "old-world"]
+    },
+    "Steel Cable": {
+      "best_method": "Loot Industrial & Mechanical zones",
+      "summary": "Sturdy component needed for Expand Outpost upgrades and general workshop crafting.",
+      "tips": [
+        "Check freight shelves and maintenance lockers on Dam Battlegrounds and Spaceport.",
+        "Stash 3 for Expand Outpost before recycling extras."
+      ],
+      "recommended_recyclables": [],
+      "route_ids": ["industrial", "mechanical"]
+    },
+    "Alarm Clock": {
+      "best_method": "Scavenge Residential bedrooms, dressers, and nightstands",
+      "summary": "High-efficiency Rare recyclable that yields both Plastic Parts (6×) and a Processor (1×) when recycled in Speranza.",
+      "tips": [
+        "Always extract Alarm Clocks intact if possible—recycling back at Speranza gives 6 bonus Plastic Parts compared to topside salvaging.",
+        "Buried City residential interiors spawn Alarm Clocks reliably."
+      ],
+      "recommended_recyclables": [],
+      "route_ids": ["residential", "old-world"]
+    }
+  }
+}

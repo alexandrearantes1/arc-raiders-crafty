@@ -1,0 +1,423 @@
+{
+  "Tactical Mk. 1": {
+    "traders": [
+      "Sold by Lance"
+    ],
+    "notes": [
+      "Reward from quests"
+    ]
+  },
+  "Tactical Mk. 2": {
+    "traders": [
+      "Sold by Lance (6,000 invertonlight=y, 1 per day)"
+    ],
+    "notes": [
+      "Reward from quests"
+    ]
+  },
+  "Tactical Mk. 3 (Defensive)": {
+    "notes": [
+      "Requires a learned Blueprint",
+      "Reward from quests",
+      "Projects"
+    ]
+  },
+  "Tactical Mk. 3 (Defensive) Blueprint": {
+    "notes": [
+      "Research Station"
+    ]
+  },
+  "Tactical Mk. 3 (Healing)": {
+    "traders": [
+      "Sold by Lance (15,000 Coins, 1 per day)"
+    ],
+    "notes": [
+      "Requires a learned Blueprint",
+      "Reward from quests"
+    ]
+  },
+  "Tactical Mk. 3 (Revival)": {
+    "notes": [
+      "Reward from quests"
+    ]
+  },
+  "Tactical Mk. 3 (Revival) Blueprint": {
+    "notes": [
+      "Research Station"
+    ]
+  },
+  "Tactical Mk. 3 (Smoke)": {
+    "notes": [
+      "Requires a learned Blueprint"
+    ]
+  },
+  "Tagging Grenade": {
+    "traders": [
+      "Sold by Apollo (3,000 Coins, 3 per day)"
+    ],
+    "notes": [
+      "Requires a learned Blueprint",
+      "Reward from quests"
+    ]
+  },
+  "Tagging Grenade Blueprint": {
+    "notes": [
+      "Research Station"
+    ]
+  },
+  "Tattered ARC Lining": {
+    "route_ids": [
+      "arc"
+    ]
+  },
+  "Tattered Clothes": {
+    "route_ids": [
+      "residential"
+    ]
+  },
+  "Telemetry Transceiver": {
+    "containers": [
+      "Stella Montis"
+    ],
+    "route_ids": [
+      "exodus"
+    ]
+  },
+  "Tellurion": {
+    "notes": [
+      "Reward from quests",
+      "Projects"
+    ]
+  },
+  "Tempest": {
+    "notes": [
+      "Requires a learned Blueprint",
+      "Quests: Tempest I: Tempest II: Tempest III: Tempest IV",
+      "Projects: Tempest I: Tempest II: Tempest III: Tempest IV"
+    ]
+  },
+  "Tether Launcher": {
+    "notes": [
+      "Requires a learned Blueprint",
+      "Reward from quests",
+      "Projects"
+    ]
+  },
+  "Tether Launcher Blueprint": {
+    "notes": [
+      "Research Station"
+    ]
+  },
+  "Thermal Shaker": {
+    "route_ids": [
+      "technological",
+      "electrical"
+    ]
+  },
+  "Thermostat": {
+    "route_ids": [
+      "residential"
+    ]
+  },
+  "Tick Pod": {
+    "enemies": [
+      "Tick"
+    ],
+    "route_ids": [
+      "arc"
+    ]
+  },
+  "Toaster": {
+    "route_ids": [
+      "residential"
+    ]
+  },
+  "Torn Blanket": {
+    "route_ids": [
+      "residential",
+      "medical"
+    ]
+  },
+  "Torn Book": {
+    "route_ids": [
+      "residential",
+      "old-world"
+    ]
+  },
+  "Torrente": {
+    "traders": [
+      "Sold by Tian Wen (21,000 Coins, 1 per day)"
+    ],
+    "notes": [
+      "Requires a learned Blueprint",
+      "Quests: Torrente I: Torrente II: Torrente III: Torrente IV",
+      "Projects: Torrente I: Torrente II: Torrente III: Torrente IV"
+    ]
+  },
+  "Torrente Blueprint": {
+    "notes": [
+      "Research Station"
+    ]
+  },
+  "Trailblazer": {
+    "notes": [
+      "Requires a learned Blueprint",
+      "Reward from quests",
+      "Projects"
+    ]
+  },
+  "Trailblazer Blueprint": {
+    "notes": [
+      "Research Station"
+    ]
+  },
+  "Trigger 'Nade": {
+    "traders": [
+      "Sold by Apollo (3,000 Coins, 3 per day)"
+    ],
+    "notes": [
+      "Requires a learned Blueprint",
+      "Reward from quests"
+    ]
+  },
+  "Trigger 'Nade Blueprint": {
+    "notes": [
+      "Research Station"
+    ]
+  },
+  "Tropical Duck": {
+    "containers": [
+      "Found inside chimneys while Bird City is active"
+    ]
+  },
+  "Turbine Compressor": {
+    "enemies": [
+      "Turbine"
+    ],
+    "route_ids": [
+      "arc"
+    ]
+  },
+  "Turbo Pump": {
+    "route_ids": [
+      "exodus"
+    ]
+  },
+  "Unusable Weapon": {
+    "containers": [
+      "Security containers"
+    ],
+    "notes": [
+      "Reward from quests"
+    ],
+    "route_ids": [
+      "security"
+    ]
+  },
+  "Vaporizer Regulator": {
+    "enemies": [
+      "Courier",
+      "Vaporizer"
+    ],
+    "route_ids": [
+      "arc"
+    ]
+  },
+  "Vase": {
+    "route_ids": [
+      "old-world",
+      "residential",
+      "commercial"
+    ]
+  },
+  "Venator": {
+    "notes": [
+      "Requires a learned Blueprint",
+      "Quests: Venator I: Venator II: Venator III: Venator IV",
+      "Projects: Venator I: Venator II: Venator III: Venator IV"
+    ]
+  },
+  "Venator Blueprint": {
+    "notes": [
+      "Research Station"
+    ]
+  },
+  "Vertical Grip II": {
+    "notes": [
+      "Requires a learned Blueprint",
+      "Reward from quests"
+    ]
+  },
+  "Vertical Grip II Blueprint": {
+    "notes": [
+      "Research Station"
+    ]
+  },
+  "Vertical Grip III Blueprint": {
+    "notes": [
+      "Research Station"
+    ]
+  },
+  "Very Comfortable Pillow": {
+    "route_ids": [
+      "residential",
+      "commercial"
+    ]
+  },
+  "Vita Shot": {
+    "notes": [
+      "Requires a learned Blueprint",
+      "Reward from quests"
+    ]
+  },
+  "Vita Shot Blueprint": {
+    "notes": [
+      "Research Station"
+    ]
+  },
+  "Vita Spray": {
+    "notes": [
+      "Requires a learned Blueprint",
+      "Reward from quests",
+      "Projects"
+    ]
+  },
+  "Vita Spray Blueprint": {
+    "notes": [
+      "Research Station"
+    ]
+  },
+  "Volcanic Rock": {
+    "notes": [
+      "Found on the ground near rocky terrain on Blue Gate"
+    ],
+    "route_ids": [
+      "nature"
+    ]
+  },
+  "Voltage Converter": {
+    "traders": [
+      "Sold by Celeste (10 Assorted Seeds, 5 per day)"
+    ],
+    "route_ids": [
+      "electrical"
+    ]
+  },
+  "Vulcano": {
+    "notes": [
+      "Requires a learned Blueprint",
+      "Quests: Vulcano I: Vulcano II: Vulcano III: Vulcano IV",
+      "Projects: Vulcano I: Vulcano II: Vulcano III: Vulcano IV"
+    ]
+  },
+  "Wasp Driver": {
+    "enemies": [
+      "Courier",
+      "Wasp",
+      "Wasp Husk"
+    ],
+    "notes": [
+      "Reward from quests",
+      "Projects"
+    ],
+    "route_ids": [
+      "arc"
+    ]
+  },
+  "Water Filter": {
+    "containers": [
+      "Dam Battlegrounds > Research and Administration > west tunnels",
+      "Spaceport > Shipping Warehouse > Metal Crates",
+      "Dam Battlegrounds > Power Generation Complex > Metal Crates"
+    ],
+    "route_ids": [
+      "industrial"
+    ]
+  },
+  "Water Pump": {
+    "containers": [
+      "Dam Battlegrounds > Research and Administration > west tunnels",
+      "Spaceport > Shipping Warehouse > Metal Crate",
+      "Dam Battlegrounds > Power Generation Complex > Metal Crate",
+      "On carts / shelves"
+    ],
+    "route_ids": [
+      "mechanical",
+      "industrial"
+    ]
+  },
+  "White Flag Blueprint": {
+    "notes": [
+      "Research Station"
+    ]
+  },
+  "Wires": {
+    "best_method": "Electrical/Technological rooms (Server Racks & Fuse Boxes) or recycling electronics",
+    "summary": "A constant bottleneck for weapon mods, quests, and Expeditions. Chain Electrical panels in Dam Battlegrounds or Spaceport, and haul intact electronics back to Speranza.",
+    "tips": [
+      "Sweep Server Racks, Power Distribution Boxes, and Generator Fuse Boxes inside power plants.",
+      "Celeste sells up to 10 Wires per day for Assorted Seeds—worth grabbing every reset if you craft mods often.",
+      "Avoid salvaging electronics topside when you have space; recycling in Speranza yields noticeably more Wires."
+    ],
+    "recommended_recyclables": [
+      "Portable TV",
+      "Power Cable",
+      "Cooling Fan",
+      "Acoustic Guitar"
+    ],
+    "route_ids": [
+      "electrical",
+      "technological"
+    ],
+    "containers": [
+      "Server Rack",
+      "Power Distribution Box",
+      "Oscilloscope",
+      "Heater",
+      "Generator Fuse Box"
+    ],
+    "traders": [
+      "Sold by Celeste (4 Assorted Seeds, 10 per day)"
+    ],
+    "notes": [
+      "Reward from quests"
+    ],
+    "curated": true
+  },
+  "Wolfpack": {
+    "notes": [
+      "Requires a learned Blueprint",
+      "Reward from quests",
+      "Projects"
+    ]
+  },
+  "Yank Grenade": {
+    "notes": [
+      "Requires a learned Blueprint",
+      "Reward from quests",
+      "Projects"
+    ]
+  },
+  "Yank Grenade Blueprint": {
+    "notes": [
+      "Research Station"
+    ]
+  },
+  "Yellow Light Stick": {
+    "traders": [
+      "Sold by Shani"
+    ],
+    "notes": [
+      "Requires a learned Blueprint",
+      "Reward from quests"
+    ]
+  },
+  "Zipline": {
+    "traders": [
+      "Sold by Apollo (3,000 invertonlight=y, 2 per day)"
+    ],
+    "notes": [
+      "Reward from quests"
+    ]
+  }
+}

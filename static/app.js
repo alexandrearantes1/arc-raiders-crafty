@@ -11,6 +11,11 @@ const starterList = document.querySelector(".starter-list");
 const ingredientsTree = document.getElementById("ingredients-tree");
 const usedTree = document.getElementById("used-tree");
 const focusItem = document.getElementById("focus-item");
+const itemFarming = document.getElementById("item-farming");
+const farmingSummaryBody = document.getElementById("farming-summary-body");
+const openFarmingGuideBtn = document.getElementById("open-farming-guide");
+const openFarmingGuideLabel = document.getElementById("open-farming-guide-label");
+const rawAcquisition = document.getElementById("raw-acquisition");
 const itemUpgrades = document.getElementById("item-upgrades");
 const upgradesList = document.getElementById("upgrades-list");
 const workspace = document.querySelector(".workspace");
@@ -23,8 +28,25 @@ const noUses = document.getElementById("no-uses");
 const sectionIndex = document.getElementById("section-index");
 const modeTreeButton = document.getElementById("mode-tree");
 const modeNonIngredientsButton = document.getElementById("mode-non-ingredients");
+const modeFarmingZonesButton = document.getElementById("mode-farming-zones");
 const nonIngredientsCount = document.getElementById("non-ingredients-count");
+const farmingZonesCount = document.getElementById("farming-zones-count");
 const nonIngredientsView = document.getElementById("non-ingredients-view");
+const farmingZonesView = document.getElementById("farming-zones-view");
+const farmingZonesSummary = document.getElementById("farming-zones-summary");
+const farmingZonesReset = document.getElementById("farming-zones-reset");
+const farmingZonesFilter = document.getElementById("farming-zones-filter");
+const farmingZonesRisk = document.getElementById("farming-zones-risk");
+const farmingZoneDetail = document.getElementById("farming-zone-detail");
+const farmingZonesGrid = document.getElementById("farming-zones-grid");
+const farmingZonesEmpty = document.getElementById("farming-zones-empty");
+const guideBackdrop = document.getElementById("guide-backdrop");
+const guideDrawer = document.getElementById("guide-drawer");
+const guideDrawerIcon = document.getElementById("guide-drawer-icon");
+const guideDrawerTitle = document.getElementById("guide-drawer-title");
+const guideDrawerMeta = document.getElementById("guide-drawer-meta");
+const guideDrawerClose = document.getElementById("guide-drawer-close");
+const guideDrawerBody = document.getElementById("guide-drawer-body");
 const nonIngredientsSummary = document.getElementById("non-ingredients-summary");
 const nonIngredientsReset = document.getElementById("non-ingredients-reset");
 const nonIngredientsFilter = document.getElementById("non-ingredients-filter");
@@ -91,6 +113,86 @@ let nonIngredientsRenderGen = 0;
 let activeFlightCleanups = [];
 let slideTimer = 0;
 let capturedSeedChar = "";
+let farmingRoutesPromise = null;
+let farmingRoutesCache = null;
+const guideBucketPromises = new Map();
+let guideDrawerOpen = false;
+let guideDrawerItemName = null;
+let guideDrawerRequest = 0;
+let lastGuideTrigger = null;
+let selectedZoneId = "";
+let isRestoringHistory = false;
+
+const SOURCE_TAG_LABELS = {
+    scavenging: "Scavenging",
+    arc: "ARC Drops",
+    recycling: "Recycling",
+    crafting: "Craftable",
+    trader: "Trader",
+    harvesting: "Harvesting",
+    scrappy: "Scrappy",
+    quests: "Quest Reward",
+};
+
+function guideBucket(name) {
+    const stripped = (name || "").trim().toLowerCase();
+    for (let i = 0; i < stripped.length; i++) {
+        const ch = stripped[i];
+        if (ch >= "a" && ch <= "z") {
+            if (ch <= "f") return "a-f";
+            if (ch <= "m") return "g-m";
+            if (ch <= "s") return "n-s";
+            return "t-z";
+        }
+    }
+    return "t-z";
+}
+
+function areaSlug(area) {
+    return (area || "").trim().toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
+}
+
+function loadFarmingRoutes() {
+    if (!farmingRoutesPromise) {
+        farmingRoutesPromise = (async () => {
+            const response = await fetch("data/guides/routes.json");
+            if (!response.ok) {
+                farmingRoutesPromise = null;
+                throw new Error(`Couldn't load farming routes (HTTP ${response.status}).`);
+            }
+            const payload = await response.json();
+            farmingRoutesCache = Array.isArray(payload.routes) ? payload.routes : [];
+            if (farmingZonesCount) {
+                farmingZonesCount.textContent = String(farmingRoutesCache.length);
+                farmingZonesCount.hidden = false;
+            }
+            return farmingRoutesCache;
+        })();
+    }
+    return farmingRoutesPromise;
+}
+
+function loadItemGuide(name) {
+    const bucket = guideBucket(name);
+    if (!guideBucketPromises.has(bucket)) {
+        const promise = (async () => {
+            const response = await fetch(`data/guides/items-${bucket}.json`);
+            if (!response.ok) {
+                guideBucketPromises.delete(bucket);
+                throw new Error(`Couldn't load farming guide data (HTTP ${response.status}).`);
+            }
+            return response.json();
+        })();
+        guideBucketPromises.set(bucket, promise);
+    }
+    return guideBucketPromises.get(bucket).then((chunk) => (chunk && chunk[name]) || null);
+}
+
+function prefetchItemGuide(name) {
+    if (!name) return;
+    loadFarmingRoutes().catch(() => {});
+    loadItemGuide(name).catch(() => {});
+}
 
 function itemIcon(category, name) {
     const normalized = (category || "").toLowerCase();
@@ -164,14 +266,27 @@ function sequenceMatcherRatio(a, b) {
 
 function buildCatalogIndex(catalog) {
     const items = new Map();
+    const itemsByLootArea = new Map();
     for (const record of catalog.items || []) {
+        const lootAreas = Array.isArray(record.loot_areas) ? record.loot_areas : [];
+        const sourceTags = Array.isArray(record.source_tags) ? record.source_tags : [];
         items.set(record.name, {
             category: record.category,
             rarity: record.rarity,
             wiki_url: record.wiki_url,
             source_url: record.source_url,
             icon_url: record.icon_url || null,
+            loot_areas: lootAreas,
+            source_tags: sourceTags,
         });
+        for (const area of lootAreas) {
+            const key = area.toLowerCase();
+            if (!itemsByLootArea.has(key)) itemsByLootArea.set(key, []);
+            itemsByLootArea.get(key).push(record.name);
+        }
+    }
+    for (const names of itemsByLootArea.values()) {
+        names.sort((a, b) => a.toLowerCase().localeCompare(b.toLowerCase()));
     }
 
     const recipes = new Map();
@@ -229,7 +344,88 @@ function buildCatalogIndex(catalog) {
         );
     }
 
-    return { items, recipes, uses, unlocksByBlueprint, upgradesByItem };
+    const recyclesTo = new Map();
+    const recycledFromRaw = new Map();
+    for (const entry of catalog.recycling || []) {
+        const inputName = entry.input;
+        const recOutputs = Array.isArray(entry.recycle) ? entry.recycle : [];
+        const salOutputs = Array.isArray(entry.salvage) ? entry.salvage : [];
+        recyclesTo.set(inputName, { recycle: recOutputs, salvage: salOutputs });
+
+        for (const out of recOutputs) {
+            if (!recycledFromRaw.has(out.name)) recycledFromRaw.set(out.name, new Map());
+            const map = recycledFromRaw.get(out.name);
+            const prev = map.get(inputName) || { name: inputName, recycle_qty: null, salvage_qty: null };
+            prev.recycle_qty = Math.max(prev.recycle_qty || 0, out.quantity);
+            map.set(inputName, prev);
+        }
+        for (const out of salOutputs) {
+            if (!recycledFromRaw.has(out.name)) recycledFromRaw.set(out.name, new Map());
+            const map = recycledFromRaw.get(out.name);
+            const prev = map.get(inputName) || { name: inputName, recycle_qty: null, salvage_qty: null };
+            prev.salvage_qty = Math.max(prev.salvage_qty || 0, out.quantity);
+            map.set(inputName, prev);
+        }
+    }
+    const recycledFrom = new Map();
+    for (const [outputName, sourceMap] of recycledFromRaw.entries()) {
+        const entries = [...sourceMap.values()];
+        entries.sort(
+            (a, b) =>
+                (b.recycle_qty || 0) - (a.recycle_qty || 0)
+                || (b.salvage_qty || 0) - (a.salvage_qty || 0)
+                || a.name.toLowerCase().localeCompare(b.name.toLowerCase())
+        );
+        recycledFrom.set(outputName, entries);
+    }
+
+    const lootAreaIcons = new Map();
+    for (const [area, url] of Object.entries(catalog.loot_area_icons || {})) {
+        if (typeof url === "string" && url.startsWith("https://")) {
+            lootAreaIcons.set(area.toLowerCase(), url);
+        }
+    }
+
+    return { items, recipes, uses, unlocksByBlueprint, upgradesByItem, recyclesTo, recycledFrom, itemsByLootArea, lootAreaIcons };
+}
+
+function getLootAreaIconUrl(areaName, explicitUrl = "") {
+    if (explicitUrl && typeof explicitUrl === "string" && explicitUrl.startsWith("https://")) {
+        return explicitUrl;
+    }
+    if (!areaName || !catalogIndex || !catalogIndex.lootAreaIcons) return "";
+    return catalogIndex.lootAreaIcons.get(areaName.toLowerCase()) || "";
+}
+
+function createLootAreaIcon(areaName, { url = "", className = "loot-area-icon" } = {}) {
+    const resolvedUrl = getLootAreaIconUrl(areaName, url);
+    if (!resolvedUrl) return null;
+    const img = document.createElement("img");
+    img.src = resolvedUrl;
+    img.alt = "";
+    img.className = className;
+    img.loading = "lazy";
+    img.decoding = "async";
+    img.referrerPolicy = "no-referrer";
+    img.setAttribute("aria-hidden", "true");
+    img.addEventListener("error", () => {
+        img.remove();
+    }, { once: true });
+    return img;
+}
+
+function createZoneIconBadge(areaName, { url = "", size = "", risk = "" } = {}) {
+    const img = createLootAreaIcon(areaName, { url, className: "zone-icon-img" });
+    if (!img) return null;
+    const badge = document.createElement("span");
+    badge.className = size ? `zone-icon-badge ${size}` : "zone-icon-badge";
+    if (risk) badge.dataset.risk = risk.toLowerCase();
+    badge.setAttribute("aria-hidden", "true");
+    img.addEventListener("error", () => {
+        badge.remove();
+    }, { once: true });
+    badge.append(img);
+    return badge;
 }
 
 async function loadCatalog() {
@@ -296,7 +492,65 @@ function itemDetails(index, name) {
         rarity: details.rarity,
         wiki_url: details.wiki_url,
         source_url: details.source_url,
+        loot_areas: details.loot_areas || [],
+        source_tags: details.source_tags || [],
     };
+}
+
+function getItemFarming(index, name) {
+    const details = index.items.get(name);
+    const rawTo = index.recyclesTo.get(name);
+    const recyclesTo = {
+        recycle: (rawTo ? rawTo.recycle : []).map((out) => ({
+            ...itemDetails(index, out.name),
+            quantity: out.quantity,
+        })),
+        salvage: (rawTo ? rawTo.salvage : []).map((out) => ({
+            ...itemDetails(index, out.name),
+            quantity: out.quantity,
+        })),
+    };
+    const recycledFrom = (index.recycledFrom.get(name) || []).map((src) => ({
+        ...itemDetails(index, src.name),
+        recycle_qty: src.recycle_qty,
+        salvage_qty: src.salvage_qty,
+    }));
+    return {
+        loot_areas: details ? details.loot_areas || [] : [],
+        source_tags: details ? details.source_tags || [] : [],
+        recycled_from: recycledFrom,
+        recycles_to: recyclesTo,
+    };
+}
+
+function computeBaseRawMaterials(index, itemName) {
+    const totals = new Map();
+    const walk = (name, multiplier, ancestors) => {
+        if (ancestors.has(name)) return;
+        const options = index.recipes.get(name) || [];
+        if (!options.length || !(options[0].ingredients || []).length) {
+            if (name !== itemName) {
+                totals.set(name, (totals.get(name) || 0) + multiplier);
+            }
+            return;
+        }
+        const nextAncestors = new Set(ancestors);
+        nextAncestors.add(name);
+        for (const ing of options[0].ingredients || []) {
+            const subOptions = index.recipes.get(ing.name) || [];
+            if (!subOptions.length || !(subOptions[0].ingredients || []).length) {
+                totals.set(ing.name, (totals.get(ing.name) || 0) + multiplier * ing.quantity);
+            } else {
+                walk(ing.name, multiplier * ing.quantity, nextAncestors);
+            }
+        }
+    };
+    const rootOptions = index.recipes.get(itemName) || [];
+    if (!rootOptions.length) return [];
+    walk(itemName, 1, new Set());
+    return [...totals.entries()]
+        .map(([name, quantity]) => ({ ...itemDetails(index, name), quantity }))
+        .sort((a, b) => b.quantity - a.quantity || a.name.toLowerCase().localeCompare(b.name.toLowerCase()));
 }
 
 function matchesOrderedPrefixes(queryTokens, nameTokens) {
@@ -447,6 +701,7 @@ function getTreeData(index, query) {
         ingredients: recipeOptions(index, name),
         used_in: relatedItems(index, name, "used_in"),
         upgrades: index.upgradesByItem.get(name) || [],
+        farming: getItemFarming(index, name),
     };
 }
 
@@ -524,13 +779,49 @@ function hydrateNonIngredientMetadata(index) {
 function updateWorkspaceModeButtons(mode) {
     workspaceMode = mode;
     const isTree = mode === "tree";
+    const isNonIng = mode === "non-ingredients";
+    const isZones = mode === "farming-zones";
     if (modeTreeButton) {
         modeTreeButton.classList.toggle("is-active", isTree);
         modeTreeButton.setAttribute("aria-pressed", String(isTree));
     }
     if (modeNonIngredientsButton) {
-        modeNonIngredientsButton.classList.toggle("is-active", !isTree);
-        modeNonIngredientsButton.setAttribute("aria-pressed", String(!isTree));
+        modeNonIngredientsButton.classList.toggle("is-active", isNonIng);
+        modeNonIngredientsButton.setAttribute("aria-pressed", String(isNonIng));
+    }
+    if (modeFarmingZonesButton) {
+        modeFarmingZonesButton.classList.toggle("is-active", isZones);
+        modeFarmingZonesButton.setAttribute("aria-pressed", String(isZones));
+    }
+}
+
+function syncUrlState(options = {}) {
+    if (isRestoringHistory || !window.history || typeof window.history.pushState !== "function") {
+        return;
+    }
+    const url = new URL(window.location.href);
+    url.searchParams.delete("item");
+    url.searchParams.delete("guide");
+    url.searchParams.delete("view");
+    url.searchParams.delete("zone");
+
+    if (workspaceMode === "non-ingredients") {
+        url.searchParams.set("view", "non-ingredients");
+    } else if (workspaceMode === "farming-zones") {
+        url.searchParams.set("view", "farming-zones");
+        if (selectedZoneId) url.searchParams.set("zone", selectedZoneId);
+    } else if (currentItemName) {
+        url.searchParams.set("item", currentItemName);
+        if (guideDrawerOpen) url.searchParams.set("guide", "1");
+    }
+
+    const next = url.pathname + (url.search ? url.search : "") + url.hash;
+    const current = window.location.pathname + window.location.search + window.location.hash;
+    if (next === current) return;
+    if (options.replace) {
+        window.history.replaceState({}, "", next);
+    } else {
+        window.history.pushState({}, "", next);
     }
 }
 
@@ -581,7 +872,7 @@ function cancelActiveFlights() {
     for (const el of document.querySelectorAll(".flying-token, .morph-frame")) {
         el.remove();
     }
-    for (const panel of [ingredientsPanel, usedPanel, itemUpgrades]) {
+    for (const panel of [ingredientsPanel, usedPanel, itemUpgrades, itemFarming]) {
         if (panel) panel.classList.remove("slide-from-left", "slide-from-right", "slide-up");
     }
     if (focusItem) {
@@ -1177,6 +1468,7 @@ function showStatus(heading, message, isError = false, isLoading = false) {
     updateWorkspaceModeButtons("tree");
     if (sectionIndex) sectionIndex.textContent = "01 / ITEM INTEL";
     if (nonIngredientsView) nonIngredientsView.hidden = true;
+    if (farmingZonesView) farmingZonesView.hidden = true;
     emptyState.hidden = false;
     emptyState.classList.toggle("is-status-only", isError || isLoading);
     starterItems.hidden = isError || isLoading;
@@ -1340,6 +1632,195 @@ function renderUpgrades(upgrades) {
     }
 }
 
+function renderFarmingSummary(item, data) {
+    if (!itemFarming || !farmingSummaryBody) return;
+    const farming = data.farming || { loot_areas: [], source_tags: [], recycled_from: [], recycles_to: { recycle: [], salvage: [] } };
+    farmingSummaryBody.replaceChildren();
+
+    const areas = farming.loot_areas || [];
+    const tags = farming.source_tags || [];
+    const recycledFrom = farming.recycled_from || [];
+    const hasRecyclesTo = Boolean(
+        (farming.recycles_to && farming.recycles_to.recycle && farming.recycles_to.recycle.length)
+        || (farming.recycles_to && farming.recycles_to.salvage && farming.recycles_to.salvage.length)
+    );
+
+    if (!areas.length && !tags.length && !recycledFrom.length && !hasRecyclesTo) {
+        itemFarming.hidden = true;
+        return;
+    }
+
+    itemFarming.hidden = false;
+
+    if (areas.length) {
+        const chips = document.createElement("div");
+        chips.className = "farming-chips";
+        for (const area of areas) {
+            const chip = document.createElement("button");
+            chip.type = "button";
+            chip.className = "farming-chip";
+            const areaIcon = createLootAreaIcon(area);
+            if (areaIcon) chip.append(areaIcon);
+            const chipLabel = document.createElement("span");
+            chipLabel.textContent = area;
+            chip.append(chipLabel);
+            chip.title = `Browse ${area} farming zone`;
+            chip.addEventListener("click", () => showFarmingZonesView(areaSlug(area)));
+            chips.append(chip);
+        }
+        farmingSummaryBody.append(chips);
+    }
+
+    const pills = document.createElement("div");
+    pills.className = "farming-pills";
+    if (recycledFrom.length) {
+        const row = document.createElement("div");
+        row.className = "farming-pill-row";
+        const label = document.createElement("span");
+        label.textContent = "Recycle from";
+        const value = document.createElement("strong");
+        value.textContent = `${recycledFrom.length} ${recycledFrom.length === 1 ? "item" : "items"}`;
+        row.append(label, value);
+        pills.append(row);
+    }
+    const secondaryTags = tags.filter((tag) => ["arc", "trader", "harvesting", "scrappy", "quests"].includes(tag));
+    if (secondaryTags.length) {
+        const row = document.createElement("div");
+        row.className = "farming-pill-row";
+        const label = document.createElement("span");
+        label.textContent = "Sources";
+        const value = document.createElement("strong");
+        value.textContent = secondaryTags.slice(0, 3).map((t) => SOURCE_TAG_LABELS[t] || t).join(" · ");
+        row.append(label, value);
+        pills.append(row);
+    }
+    if (hasRecyclesTo) {
+        const count = (farming.recycles_to.recycle || []).length || (farming.recycles_to.salvage || []).length;
+        const row = document.createElement("div");
+        row.className = "farming-pill-row";
+        const label = document.createElement("span");
+        label.textContent = "Breaks down into";
+        const value = document.createElement("strong");
+        value.textContent = `${count} ${count === 1 ? "material" : "materials"}`;
+        row.append(label, value);
+        pills.append(row);
+    }
+    if (pills.childNodes.length) {
+        farmingSummaryBody.append(pills);
+    }
+
+    if (openFarmingGuideLabel) {
+        openFarmingGuideLabel.textContent = recycledFrom.length || hasRecyclesTo
+            ? "Farming & salvage guide"
+            : "Farming guide";
+    }
+}
+
+function renderRawAcquisition(item, data) {
+    if (!rawAcquisition) return;
+    rawAcquisition.replaceChildren();
+    if (data.ingredients && data.ingredients.length > 0) {
+        rawAcquisition.hidden = true;
+        return;
+    }
+    const farming = data.farming || { loot_areas: [], source_tags: [], recycled_from: [] };
+    const recycledFrom = farming.recycled_from || [];
+    const areas = farming.loot_areas || [];
+    const tags = farming.source_tags || [];
+
+    if (!recycledFrom.length && !areas.length && !tags.length) {
+        rawAcquisition.hidden = true;
+        return;
+    }
+
+    noIngredients.hidden = true;
+    rawAcquisition.hidden = false;
+
+    const note = document.createElement("p");
+    note.className = "raw-acquisition-note";
+    const summaryParts = ["Raw material — no crafting recipe."];
+    if (areas.length) {
+        summaryParts.push(`Found in ${areas.slice(0, 3).join(", ")}.`);
+    }
+    note.textContent = summaryParts.join(" ");
+    rawAcquisition.append(note);
+
+    if (areas.length) {
+        const areaChips = document.createElement("div");
+        areaChips.className = "farming-chips";
+        for (const area of areas) {
+            const chip = document.createElement("button");
+            chip.type = "button";
+            chip.className = "farming-chip";
+            const areaIcon = createLootAreaIcon(area);
+            if (areaIcon) chip.append(areaIcon);
+            const chipLabel = document.createElement("span");
+            chipLabel.textContent = area;
+            chip.append(chipLabel);
+            chip.title = `Browse ${area} farming zone`;
+            chip.addEventListener("click", () => showFarmingZonesView(areaSlug(area)));
+            areaChips.append(chip);
+        }
+        rawAcquisition.append(areaChips);
+    }
+
+    if (recycledFrom.length) {
+        const label = document.createElement("p");
+        label.className = "raw-acquisition-label";
+        label.textContent = "Top recyclables to extract";
+        rawAcquisition.append(label);
+
+        const list = document.createElement("div");
+        list.className = "raw-sources-list";
+        for (const src of recycledFrom.slice(0, 4)) {
+            const btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = "raw-source-row";
+            btn.dataset.rarity = (src.rarity || "unknown").toLowerCase();
+            btn.addEventListener("click", () => selectItem(src.name, btn));
+
+            const icon = createItemIcon(src, "node-icon");
+            const copy = document.createElement("span");
+            copy.className = "node-copy";
+            const nameEl = document.createElement("span");
+            nameEl.className = "node-name";
+            nameEl.textContent = src.name;
+            const metaEl = document.createElement("span");
+            metaEl.className = "node-meta";
+            metaEl.textContent = src.loot_areas && src.loot_areas.length
+                ? src.loot_areas.slice(0, 2).join(" · ")
+                : src.category;
+            copy.append(nameEl, metaEl);
+
+            const yieldEl = document.createElement("span");
+            yieldEl.className = "raw-source-yield";
+            yieldEl.textContent = src.recycle_qty
+                ? `×${src.recycle_qty} REC`
+                : `×${src.salvage_qty || 1} SLV`;
+
+            btn.append(icon, copy, yieldEl);
+            list.append(btn);
+        }
+        rawAcquisition.append(list);
+    }
+
+    const cta = document.createElement("button");
+    cta.type = "button";
+    cta.className = "raw-guide-cta";
+    const ctaText = document.createElement("span");
+    ctaText.textContent = recycledFrom.length > 4
+        ? `View all ${recycledFrom.length} sources & routes`
+        : "Open full farming guide";
+    const ctaArrow = document.createElement("span");
+    ctaArrow.setAttribute("aria-hidden", "true");
+    ctaArrow.textContent = "→";
+    cta.append(ctaText, ctaArrow);
+    cta.addEventListener("mouseenter", () => prefetchItemGuide(item.name));
+    cta.addEventListener("focus", () => prefetchItemGuide(item.name));
+    cta.addEventListener("click", () => openGuideDrawer(item.name, cta));
+    rawAcquisition.append(cta);
+}
+
 function renderItem(item, data) {
     currentItemName = item.name;
     currentItemData = item;
@@ -1347,6 +1828,7 @@ function renderItem(item, data) {
     updateWorkspaceModeButtons("tree");
     if (sectionIndex) sectionIndex.textContent = "01 / ITEM INTEL";
     if (nonIngredientsView) nonIngredientsView.hidden = true;
+    if (farmingZonesView) farmingZonesView.hidden = true;
     emptyState.hidden = true;
     treeHint.hidden = false;
     tree.hidden = false;
@@ -1373,8 +1855,10 @@ function renderItem(item, data) {
     source.textContent = "Wiki source revision ↗";
     focusItem.append(icon, rarity, name, category, source);
 
+    renderFarmingSummary(item, data);
     renderUpgrades(data.upgrades);
     renderIngredientOptions(data.ingredients, ingredientsTree, noIngredients);
+    renderRawAcquisition(item, data);
     renderNodes(data.used_in, usedTree, noUses);
     if (!data.used_in.length) {
         noUses.textContent = data.upgrades && data.upgrades.length
@@ -1383,7 +1867,8 @@ function renderItem(item, data) {
     }
 }
 
-async function selectItem(name, sourceEl = null) {
+async function selectItem(name, sourceEl = null, options = {}) {
+    const { keepGuideOpen = false, skipHistory = false } = options;
     const requestId = ++selectionRequest;
     cancelActiveFlights();
     input.value = "";
@@ -1394,7 +1879,8 @@ async function selectItem(name, sourceEl = null) {
     }
     const hasCurrentTree = !tree.hidden;
     const fromNonIngredients = Boolean(nonIngredientsView && !nonIngredientsView.hidden);
-    const fromStarterGrid = !hasCurrentTree && !fromNonIngredients && !emptyState.hidden && !starterItems.hidden;
+    const fromFarmingZones = Boolean(farmingZonesView && !farmingZonesView.hidden);
+    const fromStarterGrid = !hasCurrentTree && !fromNonIngredients && !fromFarmingZones && !emptyState.hidden && !starterItems.hidden;
     const matchedStarter = sourceEl && sourceEl.classList && sourceEl.classList.contains("starter-item")
         ? sourceEl
         : (starterList
@@ -1425,7 +1911,7 @@ async function selectItem(name, sourceEl = null) {
     }
 
     try {
-        if (!hasCurrentTree && !fromStarterGrid && !fromNonIngredients) {
+        if (!hasCurrentTree && !fromStarterGrid && !fromNonIngredients && !fromFarmingZones) {
             showStatus("Mapping the crafting chain…", `Looking up ${name}`, false, true);
         }
         const index = await loadCatalog();
@@ -1438,7 +1924,16 @@ async function selectItem(name, sourceEl = null) {
         pushRecentItem(data.item.name);
         tree.removeAttribute("aria-busy");
 
-        if (workspace && (fromNonIngredients || focusItem.getBoundingClientRect().top < 0)) {
+        if (keepGuideOpen) {
+            openGuideDrawer(data.item.name, null, { skipHistory: true });
+        } else if (guideDrawerOpen) {
+            closeGuideDrawer({ restoreFocus: false, skipHistory: true });
+        }
+        if (!skipHistory) {
+            syncUrlState();
+        }
+
+        if (workspace && (fromNonIngredients || fromFarmingZones || focusItem.getBoundingClientRect().top < 0)) {
             const wsRect = workspace.getBoundingClientRect();
             if (wsRect.top < 0) {
                 window.scrollTo({ top: Math.max(0, window.scrollY + wsRect.top - 18), behavior: "auto" });
@@ -1480,9 +1975,10 @@ async function selectItem(name, sourceEl = null) {
 
             if (ingredientsPanel) ingredientsPanel.classList.add("slide-from-left");
             if (usedPanel) usedPanel.classList.add("slide-from-right");
-            if (itemUpgrades && !itemUpgrades.hidden) {
-                if (incomingDuration > 0 && typeof itemUpgrades.animate === "function") {
-                    const upgradesAnim = itemUpgrades.animate(
+            for (const subPanel of [itemFarming, itemUpgrades]) {
+                if (!subPanel || subPanel.hidden) continue;
+                if (incomingDuration > 0 && typeof subPanel.animate === "function") {
+                    const subAnim = subPanel.animate(
                         [
                             { opacity: 0, transform: "translateY(10px) scale(0.97)" },
                             { opacity: 1, transform: "translateY(0) scale(1)" },
@@ -1494,13 +1990,13 @@ async function selectItem(name, sourceEl = null) {
                             fill: "backwards",
                         }
                     );
-                    activeFlightCleanups.push(() => upgradesAnim.cancel());
+                    activeFlightCleanups.push(() => subAnim.cancel());
                 } else {
-                    itemUpgrades.classList.add("slide-up");
+                    subPanel.classList.add("slide-up");
                 }
             }
             slideTimer = window.setTimeout(() => {
-                for (const panel of [ingredientsPanel, usedPanel, itemUpgrades]) {
+                for (const panel of [ingredientsPanel, usedPanel, itemUpgrades, itemFarming]) {
                     if (panel) panel.classList.remove("slide-from-left", "slide-from-right", "slide-up");
                 }
             }, 340);
@@ -1786,13 +2282,24 @@ document.addEventListener("click", (event) => {
 });
 
 document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape" && guideDrawerOpen) {
+        event.preventDefault();
+        closeGuideDrawer();
+        return;
+    }
     const activeEl = document.activeElement;
     if (activeEl && (["INPUT", "TEXTAREA", "SELECT"].includes(activeEl.tagName) || activeEl.isContentEditable)) {
         return;
     }
     if (event.key === "/") {
         event.preventDefault();
+        if (guideDrawerOpen) {
+            closeGuideDrawer({ restoreFocus: false });
+        }
         focusSearchInput({ openRecent: true });
+        return;
+    }
+    if (guideDrawerOpen) {
         return;
     }
     if (event.key.length === 1 && /[a-z0-9]/i.test(event.key) && !event.ctrlKey && !event.metaKey && !event.altKey) {
@@ -2029,8 +2536,677 @@ function renderNonIngredientsList() {
     }
 }
 
-async function showNonIngredientsView() {
+function createGuideSection(titleText, extraClass = "", badgeText = "") {
+    const section = document.createElement("section");
+    section.className = extraClass ? `guide-section ${extraClass}` : "guide-section";
+    const heading = document.createElement("h3");
+    heading.className = "guide-section-title";
+    const label = document.createElement("span");
+    label.textContent = titleText;
+    heading.append(label);
+    if (badgeText) {
+        const badge = document.createElement("span");
+        badge.textContent = badgeText;
+        heading.append(badge);
+    }
+    section.append(heading);
+    return section;
+}
+
+function createGuideItemRow(item, pills = [], onClick = null) {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "guide-item-row";
+    btn.dataset.rarity = (item.rarity || "unknown").toLowerCase();
+    btn.addEventListener("click", onClick || (() => selectItem(item.name, null, { keepGuideOpen: true })));
+
+    const icon = createItemIcon(item, "node-icon");
+    const copy = document.createElement("span");
+    copy.className = "node-copy";
+    const nameEl = document.createElement("span");
+    nameEl.className = "node-name";
+    nameEl.textContent = item.name;
+    const metaEl = document.createElement("span");
+    metaEl.className = "node-meta";
+    metaEl.textContent = item.loot_areas && item.loot_areas.length
+        ? item.loot_areas.slice(0, 2).join(" · ")
+        : item.category;
+    copy.append(nameEl, metaEl);
+    btn.append(icon, copy);
+
+    if (pills.length) {
+        const yields = document.createElement("span");
+        yields.className = "guide-yields";
+        for (const pill of pills) {
+            const span = document.createElement("span");
+            span.className = `yield-pill ${pill.className}`;
+            span.textContent = pill.text;
+            yields.append(span);
+        }
+        btn.append(yields);
+    }
+    return btn;
+}
+
+function buildGuideDrawerContent(index, item, guideData, routes, { isLoadingGuide = false, guideError = "" } = {}) {
+    const fragment = document.createDocumentFragment();
+    const farming = getItemFarming(index, item.name);
+    const routesById = new Map((routes || []).map((r) => [r.id, r]));
+
+    if (guideData && (guideData.best_method || guideData.summary || (guideData.tips && guideData.tips.length))) {
+        const curatedSection = createGuideSection(
+            guideData.curated ? "Quick farming brief" : "Acquisition summary",
+            guideData.curated ? "is-curated" : "",
+            guideData.curated ? "CURATED" : ""
+        );
+        if (guideData.best_method) {
+            const best = document.createElement("p");
+            best.className = "guide-best-method";
+            best.textContent = guideData.best_method;
+            curatedSection.append(best);
+        }
+        if (guideData.summary) {
+            const summary = document.createElement("p");
+            summary.className = "guide-prose";
+            summary.textContent = guideData.summary;
+            curatedSection.append(summary);
+        }
+        if (Array.isArray(guideData.tips) && guideData.tips.length) {
+            const list = document.createElement("ul");
+            list.className = "guide-tips";
+            for (const tip of guideData.tips) {
+                const li = document.createElement("li");
+                li.textContent = tip;
+                list.append(li);
+            }
+            curatedSection.append(list);
+        }
+        fragment.append(curatedSection);
+    } else if (isLoadingGuide) {
+        const loadingSection = createGuideSection("Farming tips & routes");
+        const note = document.createElement("p");
+        note.className = "guide-loading-note";
+        note.textContent = "Loading detailed route intel…";
+        loadingSection.append(note);
+        fragment.append(loadingSection);
+    } else if (guideError) {
+        const errSection = createGuideSection("Farming tips & routes");
+        const note = document.createElement("p");
+        note.className = "guide-loading-note";
+        note.textContent = guideError;
+        errSection.append(note);
+        fragment.append(errSection);
+    }
+
+    const baseMaterials = computeBaseRawMaterials(index, item.name);
+    if (baseMaterials.length) {
+        const rawSection = createGuideSection("Farm raw ingredients", "", `${baseMaterials.length} total`);
+        const intro = document.createElement("p");
+        intro.className = "guide-prose";
+        intro.textContent = "Total base materials needed for one primary craft — tap any material to jump to its farming guide.";
+        rawSection.append(intro);
+        const list = document.createElement("div");
+        list.className = "guide-item-list";
+        for (const mat of baseMaterials) {
+            list.append(createGuideItemRow(mat, [{ text: `×${mat.quantity}`, className: "is-recycle" }]));
+        }
+        rawSection.append(list);
+        fragment.append(rawSection);
+    }
+
+    const routeIds = (guideData && Array.isArray(guideData.route_ids) && guideData.route_ids.length)
+        ? guideData.route_ids
+        : farming.loot_areas.map(areaSlug);
+    const matchingRoutes = routeIds.map((id) => routesById.get(id)).filter(Boolean);
+    if (matchingRoutes.length) {
+        const routeSection = createGuideSection("Where to loot", "", `${matchingRoutes.length} ${matchingRoutes.length === 1 ? "zone" : "zones"}`);
+        for (const route of matchingRoutes) {
+            const card = document.createElement("div");
+            card.className = "guide-route-card";
+
+            const head = document.createElement("div");
+            head.className = "guide-route-head";
+            const titleGroup = document.createElement("div");
+            titleGroup.className = "guide-route-title-group";
+            const iconBadge = createZoneIconBadge(route.loot_area, {
+                url: route.icon_url,
+                size: "is-sm",
+                risk: route.risk || "medium",
+            });
+            if (iconBadge) titleGroup.append(iconBadge);
+            const nameEl = document.createElement("strong");
+            nameEl.textContent = route.name;
+            titleGroup.append(nameEl);
+            const riskEl = document.createElement("span");
+            riskEl.className = "zone-risk";
+            riskEl.dataset.risk = (route.risk || "medium").toLowerCase();
+            riskEl.textContent = `${route.risk || "Medium"} risk`;
+            head.append(titleGroup, riskEl);
+            card.append(head);
+
+            if (route.summary) {
+                const desc = document.createElement("p");
+                desc.className = "guide-prose";
+                desc.textContent = route.summary;
+                card.append(desc);
+            }
+            if (Array.isArray(route.maps) && route.maps.length) {
+                const maps = document.createElement("div");
+                maps.className = "guide-chip-list";
+                for (const m of route.maps) {
+                    const chip = document.createElement("span");
+                    chip.className = "guide-chip is-map";
+                    chip.textContent = m;
+                    maps.append(chip);
+                }
+                card.append(maps);
+            }
+            const browseBtn = document.createElement("button");
+            browseBtn.type = "button";
+            browseBtn.className = "guide-inline-link";
+            browseBtn.textContent = `Browse ${route.loot_area} items (${route.item_count || 0}) →`;
+            browseBtn.addEventListener("click", () => {
+                closeGuideDrawer({ restoreFocus: false, skipHistory: true });
+                showFarmingZonesView(route.id);
+            });
+            card.append(browseBtn);
+            routeSection.append(card);
+        }
+        fragment.append(routeSection);
+    } else if (farming.loot_areas.length) {
+        const areaSection = createGuideSection("Loot areas");
+        const chips = document.createElement("div");
+        chips.className = "guide-chip-list";
+        for (const area of farming.loot_areas) {
+            const chip = document.createElement("span");
+            chip.className = "guide-chip is-container";
+            const areaIcon = createLootAreaIcon(area);
+            if (areaIcon) chip.append(areaIcon);
+            const chipLabel = document.createElement("span");
+            chipLabel.textContent = area;
+            chip.append(chipLabel);
+            chips.append(chip);
+        }
+        areaSection.append(chips);
+        fragment.append(areaSection);
+    }
+
+    if (guideData && ((guideData.containers && guideData.containers.length) || (guideData.enemies && guideData.enemies.length) || (guideData.traders && guideData.traders.length) || (guideData.notes && guideData.notes.length))) {
+        const specifics = createGuideSection("Confirmed wiki sources");
+        if (guideData.containers && guideData.containers.length) {
+            const lbl = document.createElement("span");
+            lbl.className = "zone-tag-label";
+            lbl.textContent = "Containers";
+            const chips = document.createElement("div");
+            chips.className = "guide-chip-list";
+            for (const c of guideData.containers) {
+                const chip = document.createElement("span");
+                chip.className = "guide-chip is-container";
+                chip.textContent = c;
+                chips.append(chip);
+            }
+            specifics.append(lbl, chips);
+        }
+        if (guideData.enemies && guideData.enemies.length) {
+            const lbl = document.createElement("span");
+            lbl.className = "zone-tag-label";
+            lbl.textContent = "ARC Enemies";
+            const chips = document.createElement("div");
+            chips.className = "guide-chip-list";
+            for (const e of guideData.enemies) {
+                const chip = document.createElement("span");
+                chip.className = "guide-chip is-enemy";
+                chip.textContent = e;
+                chips.append(chip);
+            }
+            specifics.append(lbl, chips);
+        }
+        if (guideData.traders && guideData.traders.length) {
+            const lbl = document.createElement("span");
+            lbl.className = "zone-tag-label";
+            lbl.textContent = "Traders";
+            const notes = document.createElement("div");
+            notes.className = "guide-note-list";
+            for (const t of guideData.traders) {
+                const row = document.createElement("div");
+                row.className = "guide-note-row";
+                row.textContent = t;
+                notes.append(row);
+            }
+            specifics.append(lbl, notes);
+        }
+        if (guideData.notes && guideData.notes.length) {
+            const lbl = document.createElement("span");
+            lbl.className = "zone-tag-label";
+            lbl.textContent = "Other sources";
+            const notes = document.createElement("div");
+            notes.className = "guide-note-list";
+            for (const n of guideData.notes) {
+                const row = document.createElement("div");
+                row.className = "guide-note-row";
+                row.textContent = n;
+                notes.append(row);
+            }
+            specifics.append(lbl, notes);
+        }
+        fragment.append(specifics);
+    }
+
+    if (farming.recycled_from.length) {
+        const recSet = new Set((guideData && guideData.recommended_recyclables) || []);
+        const sortedSources = [...farming.recycled_from].sort((a, b) => {
+            const aRec = recSet.has(a.name) ? 0 : 1;
+            const bRec = recSet.has(b.name) ? 0 : 1;
+            return aRec - bRec;
+        });
+        const recSection = createGuideSection(
+            "Recycle or salvage from",
+            "",
+            `${farming.recycled_from.length} ${farming.recycled_from.length === 1 ? "item" : "items"}`
+        );
+        const legend = document.createElement("p");
+        legend.className = "guide-prose";
+        legend.textContent = "Speranza recycling (green) always gives full yield. Topside salvaging (yellow) lets you break down in-raid for fewer parts.";
+        recSection.append(legend);
+        const list = document.createElement("div");
+        list.className = "guide-item-list";
+        for (const src of sortedSources.slice(0, 24)) {
+            const pills = [];
+            if (src.recycle_qty) pills.push({ text: `REC ×${src.recycle_qty}`, className: "is-recycle" });
+            if (src.salvage_qty) pills.push({ text: `SLV ×${src.salvage_qty}`, className: "is-salvage" });
+            list.append(createGuideItemRow(src, pills));
+        }
+        recSection.append(list);
+        if (sortedSources.length > 24) {
+            const more = document.createElement("p");
+            more.className = "guide-loading-note";
+            more.textContent = `Showing top 24 of ${sortedSources.length} recyclable sources sorted by Speranza yield.`;
+            recSection.append(more);
+        }
+        fragment.append(recSection);
+    }
+
+    const toRec = (farming.recycles_to && farming.recycles_to.recycle) || [];
+    const toSal = (farming.recycles_to && farming.recycles_to.salvage) || [];
+    if (toRec.length || toSal.length) {
+        const outSection = createGuideSection("Recycles into");
+        const salByName = new Map(toSal.map((o) => [o.name, o.quantity]));
+        const seen = new Set();
+        const combined = [];
+        for (const out of toRec) {
+            seen.add(out.name);
+            combined.push({ item: out, rec: out.quantity, sal: salByName.get(out.name) || null });
+        }
+        for (const out of toSal) {
+            if (seen.has(out.name)) continue;
+            combined.push({ item: out, rec: null, sal: out.quantity });
+        }
+        const list = document.createElement("div");
+        list.className = "guide-item-list";
+        for (const entry of combined) {
+            const pills = [];
+            if (entry.rec) pills.push({ text: `REC ×${entry.rec}`, className: "is-recycle" });
+            if (entry.sal) pills.push({ text: `SLV ×${entry.sal}`, className: "is-salvage" });
+            list.append(createGuideItemRow(entry.item, pills));
+        }
+        outSection.append(list);
+        fragment.append(outSection);
+    }
+
+    if (!fragment.childNodes.length) {
+        const emptySection = createGuideSection("Farming intel");
+        const msg = document.createElement("p");
+        msg.className = "guide-prose";
+        msg.textContent = "No structured farming or recycling data is recorded for this item yet.";
+        emptySection.append(msg);
+        fragment.append(emptySection);
+    }
+
+    if (item.wiki_url) {
+        const wikiRow = document.createElement("div");
+        const link = document.createElement("a");
+        link.className = "guide-wiki-link";
+        link.href = item.wiki_url;
+        link.target = "_blank";
+        link.rel = "noopener noreferrer";
+        link.textContent = `View ${item.name} on Arc Raiders Wiki ↗`;
+        wikiRow.append(link);
+        fragment.append(wikiRow);
+    }
+
+    return fragment;
+}
+
+async function openGuideDrawer(itemName, triggerEl = null, options = {}) {
+    if (!guideDrawer || !guideBackdrop || !guideDrawerBody) return;
+    const { skipHistory = false } = options;
+    const reqId = ++guideDrawerRequest;
+    if (triggerEl) lastGuideTrigger = triggerEl;
+    else if (!guideDrawerOpen && openFarmingGuideBtn) lastGuideTrigger = openFarmingGuideBtn;
+
+    guideDrawerOpen = true;
+    guideDrawerItemName = itemName;
+    guideBackdrop.hidden = false;
+    guideDrawer.hidden = false;
+    document.body.style.overflow = "hidden";
+
+    try {
+        const index = catalogIndex || await loadCatalog();
+        if (reqId !== guideDrawerRequest || !guideDrawerOpen) return;
+        const resolvedName = findItem(index, itemName);
+        if (!resolvedName) return;
+        const item = itemDetails(index, resolvedName);
+
+        if (guideDrawerIcon) {
+            guideDrawerIcon.replaceChildren(createItemIcon(item, "guide-drawer-icon", true));
+        }
+        if (guideDrawerTitle) guideDrawerTitle.textContent = item.name;
+        if (guideDrawerMeta) {
+            guideDrawerMeta.textContent = `${item.category} · ${item.rarity || "Unknown"}`;
+        }
+
+        guideDrawerBody.replaceChildren(
+            buildGuideDrawerContent(index, item, null, farmingRoutesCache || [], { isLoadingGuide: true })
+        );
+        guideDrawerBody.scrollTop = 0;
+        if (guideDrawerClose) guideDrawerClose.focus();
+        if (!skipHistory) syncUrlState();
+
+        let guideData = null;
+        let routes = farmingRoutesCache || [];
+        let guideError = "";
+        try {
+            const [loadedRoutes, loadedGuide] = await Promise.all([
+                loadFarmingRoutes(),
+                loadItemGuide(item.name),
+            ]);
+            routes = loadedRoutes;
+            guideData = loadedGuide;
+        } catch (err) {
+            guideError = err && err.message ? err.message : "Couldn't load detailed guide intel.";
+        }
+        if (reqId !== guideDrawerRequest || !guideDrawerOpen) return;
+
+        guideDrawerBody.replaceChildren(
+            buildGuideDrawerContent(index, item, guideData, routes, { isLoadingGuide: false, guideError })
+        );
+    } catch (error) {
+        if (reqId !== guideDrawerRequest || !guideDrawerOpen) return;
+        guideDrawerBody.replaceChildren();
+        const msg = document.createElement("p");
+        msg.className = "guide-loading-note";
+        msg.textContent = error.message || "Couldn't load farming guide.";
+        guideDrawerBody.append(msg);
+    }
+}
+
+function closeGuideDrawer(options = {}) {
+    const { restoreFocus = true, skipHistory = false } = options;
+    if (!guideDrawerOpen) return;
+    guideDrawerRequest++;
+    guideDrawerOpen = false;
+    guideDrawerItemName = null;
+    if (guideBackdrop) guideBackdrop.hidden = true;
+    if (guideDrawer) guideDrawer.hidden = true;
+    document.body.style.overflow = "";
+    if (restoreFocus && lastGuideTrigger && typeof lastGuideTrigger.focus === "function") {
+        lastGuideTrigger.focus();
+    }
+    if (!skipHistory) syncUrlState();
+}
+
+function renderFarmingZoneDetail(routes) {
+    if (!farmingZoneDetail) return;
+    farmingZoneDetail.replaceChildren();
+    if (!selectedZoneId || !catalogIndex) {
+        farmingZoneDetail.hidden = true;
+        return;
+    }
+    const route = (routes || []).find((r) => r.id === selectedZoneId);
+    if (!route) {
+        farmingZoneDetail.hidden = true;
+        return;
+    }
+    farmingZoneDetail.hidden = false;
+
+    const head = document.createElement("div");
+    head.className = "zone-detail-header";
+    const identity = document.createElement("div");
+    identity.className = "zone-detail-identity";
+    const iconBadge = createZoneIconBadge(route.loot_area, {
+        url: route.icon_url,
+        size: "is-lg",
+        risk: route.risk || "medium",
+    });
+    if (iconBadge) identity.append(iconBadge);
+    const titleBox = document.createElement("div");
+    const eyebrow = document.createElement("span");
+    eyebrow.className = "guide-drawer-eyebrow";
+    eyebrow.textContent = `${(route.risk || "Medium").toUpperCase()} RISK · ${(route.maps || []).join(" · ")}`;
+    const h3 = document.createElement("h3");
+    h3.textContent = route.name;
+    titleBox.append(eyebrow, h3);
+    identity.append(titleBox);
+
+    const closeBtn = document.createElement("button");
+    closeBtn.type = "button";
+    closeBtn.className = "filter-reset-btn";
+    closeBtn.textContent = "Back to all zones";
+    closeBtn.addEventListener("click", () => {
+        selectedZoneId = "";
+        syncUrlState();
+        renderFarmingZonesList();
+    });
+    head.append(identity, closeBtn);
+    farmingZoneDetail.append(head);
+
+    if (route.summary) {
+        const desc = document.createElement("p");
+        desc.className = "guide-prose";
+        desc.textContent = route.summary;
+        farmingZoneDetail.append(desc);
+    }
+    if (Array.isArray(route.tips) && route.tips.length) {
+        const tips = document.createElement("ul");
+        tips.className = "zone-detail-tips";
+        for (const tip of route.tips) {
+            const li = document.createElement("li");
+            li.textContent = tip;
+            tips.append(li);
+        }
+        farmingZoneDetail.append(tips);
+    }
+
+    const itemNames = catalogIndex.itemsByLootArea.get((route.loot_area || "").toLowerCase()) || [];
+    const countLabel = document.createElement("span");
+    countLabel.className = "zone-tag-label";
+    countLabel.textContent = `${itemNames.length} catalog items found in ${route.loot_area}`;
+    farmingZoneDetail.append(countLabel);
+
+    const grid = document.createElement("div");
+    grid.className = "zone-detail-items";
+    for (const itemName of itemNames) {
+        const item = itemDetails(catalogIndex, itemName);
+        grid.append(
+            createGuideItemRow(item, [], () => selectItem(item.name))
+        );
+    }
+    farmingZoneDetail.append(grid);
+}
+
+function renderFarmingZonesList() {
+    if (!farmingZonesGrid || !farmingRoutesCache) return;
+    const textFilter = (farmingZonesFilter ? farmingZonesFilter.value : "").trim().toLowerCase();
+    const riskFilter = (farmingZonesRisk ? farmingZonesRisk.value : "").trim().toLowerCase();
+
+    const filtered = farmingRoutesCache.filter((route) => {
+        if (riskFilter && (route.risk || "").toLowerCase() !== riskFilter) return false;
+        if (textFilter) {
+            const hay = [
+                route.name,
+                route.loot_area,
+                route.summary,
+                ...(route.maps || []),
+                ...(route.containers || []),
+                ...(route.featured_items || []),
+            ].join(" ").toLowerCase();
+            if (!hay.includes(textFilter)) return false;
+        }
+        return true;
+    });
+
+    const isFiltered = Boolean(textFilter || riskFilter);
+    if (farmingZonesSummary) {
+        farmingZonesSummary.textContent = isFiltered
+            ? `Showing ${filtered.length} of ${farmingRoutesCache.length} farming zones`
+            : `${farmingRoutesCache.length} Arc Raiders loot zones with maps, containers, and risk profiles`;
+    }
+    if (farmingZonesReset) {
+        farmingZonesReset.hidden = !isFiltered;
+    }
+
+    renderFarmingZoneDetail(farmingRoutesCache);
+
+    farmingZonesGrid.replaceChildren();
+    if (farmingZonesEmpty) {
+        farmingZonesEmpty.hidden = filtered.length > 0;
+    }
+
+    for (const route of filtered) {
+        const card = document.createElement("article");
+        card.className = route.id === selectedZoneId ? "zone-card is-selected" : "zone-card";
+        card.dataset.risk = (route.risk || "medium").toLowerCase();
+
+        const head = document.createElement("div");
+        head.className = "zone-card-head";
+        const titleGroup = document.createElement("div");
+        titleGroup.className = "zone-card-title-group";
+        const iconBadge = createZoneIconBadge(route.loot_area, {
+            url: route.icon_url,
+            risk: route.risk || "medium",
+        });
+        if (iconBadge) titleGroup.append(iconBadge);
+        const h3 = document.createElement("h3");
+        h3.textContent = route.name;
+        titleGroup.append(h3);
+        const risk = document.createElement("span");
+        risk.className = "zone-risk";
+        risk.dataset.risk = (route.risk || "medium").toLowerCase();
+        risk.textContent = `${route.risk || "Medium"} risk`;
+        head.append(titleGroup, risk);
+        card.append(head);
+
+        if (route.summary) {
+            const desc = document.createElement("p");
+            desc.className = "zone-summary";
+            desc.textContent = route.summary;
+            card.append(desc);
+        }
+
+        if (Array.isArray(route.maps) && route.maps.length) {
+            const label = document.createElement("span");
+            label.className = "zone-tag-label";
+            label.textContent = "Maps";
+            const tags = document.createElement("div");
+            tags.className = "zone-meta-tags";
+            for (const m of route.maps) {
+                const tag = document.createElement("span");
+                tag.className = "zone-tag is-map";
+                tag.textContent = m;
+                tags.append(tag);
+            }
+            card.append(label, tags);
+        }
+
+        if (Array.isArray(route.containers) && route.containers.length) {
+            const label = document.createElement("span");
+            label.className = "zone-tag-label";
+            label.textContent = "Containers";
+            const tags = document.createElement("div");
+            tags.className = "zone-meta-tags";
+            for (const c of route.containers.slice(0, 4)) {
+                const tag = document.createElement("span");
+                tag.className = "zone-tag is-container";
+                tag.textContent = c;
+                tags.append(tag);
+            }
+            card.append(label, tags);
+        }
+
+        if (Array.isArray(route.featured_items) && route.featured_items.length) {
+            const label = document.createElement("span");
+            label.className = "zone-tag-label";
+            label.textContent = "Key finds";
+            const list = document.createElement("div");
+            list.className = "zone-featured-list";
+            for (const itemName of route.featured_items.slice(0, 4)) {
+                const btn = document.createElement("button");
+                btn.type = "button";
+                btn.className = "zone-featured-btn";
+                btn.textContent = itemName;
+                btn.addEventListener("click", () => selectItem(itemName, btn));
+                list.append(btn);
+            }
+            card.append(label, list);
+        }
+
+        const footer = document.createElement("div");
+        footer.className = "zone-card-footer";
+        const browseBtn = document.createElement("button");
+        browseBtn.type = "button";
+        browseBtn.className = "zone-browse-btn";
+        const browseLabel = document.createElement("span");
+        browseLabel.textContent = `Browse all ${route.item_count || 0} ${route.loot_area} items`;
+        const arrow = document.createElement("span");
+        arrow.setAttribute("aria-hidden", "true");
+        arrow.textContent = "→";
+        browseBtn.append(browseLabel, arrow);
+        browseBtn.addEventListener("click", () => {
+            selectedZoneId = route.id;
+            syncUrlState();
+            renderFarmingZonesList();
+            if (farmingZoneDetail) {
+                farmingZoneDetail.scrollIntoView({ behavior: "smooth", block: "nearest" });
+            }
+        });
+        footer.append(browseBtn);
+        card.append(footer);
+        farmingZonesGrid.append(card);
+    }
+}
+
+async function showFarmingZonesView(zoneId = "", options = {}) {
+    const { skipHistory = false } = options;
     cancelActiveFlights();
+    teardownNonIngredientsObserver();
+    if (guideDrawerOpen) closeGuideDrawer({ restoreFocus: false, skipHistory: true });
+    selectedZoneId = zoneId || "";
+    updateWorkspaceModeButtons("farming-zones");
+    if (sectionIndex) sectionIndex.textContent = "03 / FARMING ZONES";
+    title.textContent = "Farming zones & routes";
+    suggestions.hidden = true;
+    emptyState.hidden = true;
+    tree.hidden = true;
+    treeHint.hidden = true;
+    if (nonIngredientsView) nonIngredientsView.hidden = true;
+    if (farmingZonesView) farmingZonesView.hidden = false;
+    if (!skipHistory) syncUrlState();
+
+    try {
+        const [, routes] = await Promise.all([loadCatalog(), loadFarmingRoutes()]);
+        farmingRoutesCache = routes;
+        if (workspaceMode !== "farming-zones") return;
+        renderFarmingZonesList();
+    } catch (error) {
+        if (workspaceMode !== "farming-zones") return;
+        showStatus("Couldn’t load farming zones.", error.message, true);
+    }
+}
+
+async function showNonIngredientsView(options = {}) {
+    const { skipHistory = false } = options;
+    cancelActiveFlights();
+    if (guideDrawerOpen) closeGuideDrawer({ restoreFocus: false, skipHistory: true });
     updateWorkspaceModeButtons("non-ingredients");
     if (sectionIndex) sectionIndex.textContent = "02 / NON-INGREDIENT INDEX";
     title.textContent = "Non-ingredient items";
@@ -2038,7 +3214,9 @@ async function showNonIngredientsView() {
     emptyState.hidden = true;
     tree.hidden = true;
     treeHint.hidden = true;
+    if (farmingZonesView) farmingZonesView.hidden = true;
     if (nonIngredientsView) nonIngredientsView.hidden = false;
+    if (!skipHistory) syncUrlState();
 
     try {
         const index = await loadCatalog();
@@ -2051,11 +3229,13 @@ async function showNonIngredientsView() {
     }
 }
 
-function showTreeView() {
+function showTreeView(options = {}) {
+    const { skipHistory = false } = options;
     cancelActiveFlights();
     teardownNonIngredientsObserver();
     updateWorkspaceModeButtons("tree");
     if (nonIngredientsView) nonIngredientsView.hidden = true;
+    if (farmingZonesView) farmingZonesView.hidden = true;
     if (sectionIndex) sectionIndex.textContent = "01 / ITEM INTEL";
 
     if (currentItemName) {
@@ -2076,6 +3256,7 @@ function showTreeView() {
         }
         title.textContent = "Pick an item to get started";
     }
+    if (!skipHistory) syncUrlState();
 }
 
 function renderStarterCards(items) {
@@ -2132,12 +3313,68 @@ async function loadStarterItems() {
     }
 }
 
+async function restoreFromUrl() {
+    const params = new URLSearchParams(window.location.search);
+    const viewParam = params.get("view");
+    const zoneParam = params.get("zone") || "";
+    const itemParam = params.get("item");
+    const wantGuide = params.get("guide") === "1";
+
+    isRestoringHistory = true;
+    try {
+        if (viewParam === "non-ingredients") {
+            await showNonIngredientsView({ skipHistory: true });
+        } else if (viewParam === "farming-zones") {
+            await showFarmingZonesView(zoneParam, { skipHistory: true });
+        } else if (itemParam) {
+            await selectItem(itemParam, null, { keepGuideOpen: wantGuide, skipHistory: true });
+        } else {
+            if (guideDrawerOpen) closeGuideDrawer({ restoreFocus: false, skipHistory: true });
+            showTreeView({ skipHistory: true });
+        }
+    } finally {
+        isRestoringHistory = false;
+    }
+}
+
 if (modeTreeButton) {
-    modeTreeButton.addEventListener("click", showTreeView);
+    modeTreeButton.addEventListener("click", () => showTreeView());
 }
 if (modeNonIngredientsButton) {
-    modeNonIngredientsButton.addEventListener("click", showNonIngredientsView);
+    modeNonIngredientsButton.addEventListener("click", () => showNonIngredientsView());
 }
+if (modeFarmingZonesButton) {
+    modeFarmingZonesButton.addEventListener("click", () => showFarmingZonesView(selectedZoneId));
+}
+if (openFarmingGuideBtn) {
+    openFarmingGuideBtn.addEventListener("mouseenter", () => prefetchItemGuide(currentItemName));
+    openFarmingGuideBtn.addEventListener("focus", () => prefetchItemGuide(currentItemName));
+    openFarmingGuideBtn.addEventListener("click", () => {
+        if (currentItemName) openGuideDrawer(currentItemName, openFarmingGuideBtn);
+    });
+}
+if (guideDrawerClose) {
+    guideDrawerClose.addEventListener("click", () => closeGuideDrawer());
+}
+if (guideBackdrop) {
+    guideBackdrop.addEventListener("click", () => closeGuideDrawer());
+}
+if (farmingZonesFilter) {
+    farmingZonesFilter.addEventListener("input", renderFarmingZonesList);
+}
+if (farmingZonesRisk) {
+    farmingZonesRisk.addEventListener("change", renderFarmingZonesList);
+}
+if (farmingZonesReset) {
+    farmingZonesReset.addEventListener("click", () => {
+        if (farmingZonesFilter) farmingZonesFilter.value = "";
+        if (farmingZonesRisk) farmingZonesRisk.value = "";
+        renderFarmingZonesList();
+    });
+}
+window.addEventListener("popstate", () => {
+    restoreFromUrl();
+});
 if (nonIngredientsFilter) {
     nonIngredientsFilter.addEventListener("input", renderNonIngredientsList);
 }
@@ -2191,4 +3428,9 @@ document.querySelectorAll(".starter-item").forEach((button) => {
     button.addEventListener("click", () => selectItem(button.dataset.item, button));
 });
 
+if (farmingZonesCount) {
+    farmingZonesCount.textContent = "13";
+    farmingZonesCount.hidden = false;
+}
 loadStarterItems();
+restoreFromUrl();

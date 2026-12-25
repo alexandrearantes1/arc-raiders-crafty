@@ -1,0 +1,1674 @@
+{
+  "Acoustic Guitar": {
+    "notes": [
+      "Reward from quests",
+      "Projects"
+    ]
+  },
+  "Adrenaline Shot": {
+    "traders": [
+      "Sold by Lance"
+    ],
+    "notes": [
+      "Reward from quests",
+      "Projects"
+    ]
+  },
+  "Advanced ARC Powercell": {
+    "best_method": "Hunt medium/heavy ARC units and loot ARC husks",
+    "summary": "Higher-tier ARC power source used in advanced gear and also recyclable into standard ARC Powercells when you need quick shield materials.",
+    "tips": [
+      "Bring anti-armor weapons and cover when farming larger ARC targets.",
+      "Only recycle these into basic ARC Powercells when you are genuinely out of normal drops."
+    ],
+    "recommended_recyclables": [],
+    "route_ids": [
+      "arc"
+    ],
+    "enemies": [
+      "Bastion",
+      "Bombardier",
+      "Comet",
+      "Courier",
+      "Leaper",
+      "Matriarch",
+      "Queen",
+      "Rocketeer",
+      "Rocketeer Husk",
+      "Sentinel",
+      "Surveyor",
+      "Vaporizer"
+    ],
+    "curated": true
+  },
+  "Advanced Camera": {
+    "traders": [
+      "Sold by Shani (3,000 Coins, 3 per day)"
+    ],
+    "notes": [
+      "Requires a learned Blueprint",
+      "Reward from quests",
+      "Projects",
+      "Free Reward Pass"
+    ]
+  },
+  "Advanced Electrical Components": {
+    "enemies": [
+      "Matriarch",
+      "Queen"
+    ],
+    "notes": [
+      "Reward from quests"
+    ],
+    "route_ids": [
+      "electrical"
+    ]
+  },
+  "Advanced Mechanical Components": {
+    "enemies": [
+      "Matriarch",
+      "Queen"
+    ],
+    "notes": [
+      "Containers",
+      "Industrial Cleaner",
+      "Control Panel",
+      "Reward from quests"
+    ],
+    "route_ids": [
+      "mechanical"
+    ]
+  },
+  "Agave": {
+    "containers": [
+      "Found inside Wicker Baskets"
+    ],
+    "notes": [
+      "Agave Plant"
+    ],
+    "route_ids": [
+      "nature"
+    ]
+  },
+  "Agave Juice": {
+    "notes": [
+      "Skill: In-Round Crafting"
+    ]
+  },
+  "Air Freshener": {
+    "notes": [
+      "Reward from quests"
+    ],
+    "route_ids": [
+      "mechanical"
+    ]
+  },
+  "Alarm Clock": {
+    "best_method": "Scavenge Residential bedrooms, dressers, and nightstands",
+    "summary": "High-efficiency Rare recyclable that yields both Plastic Parts (6×) and a Processor (1×) when recycled in Speranza.",
+    "tips": [
+      "Always extract Alarm Clocks intact if possible—recycling back at Speranza gives 6 bonus Plastic Parts compared to topside salvaging.",
+      "Buried City residential interiors spawn Alarm Clocks reliably."
+    ],
+    "recommended_recyclables": [],
+    "route_ids": [
+      "residential",
+      "old-world"
+    ],
+    "curated": true
+  },
+  "Alien Duck": {
+    "containers": [
+      "Found inside chimneys while Bird City is active"
+    ]
+  },
+  "Amplification Module Mk. I": {
+    "enemies": [
+      "Fallen Emperor",
+      "ARC Frigate"
+    ],
+    "route_ids": [
+      "arc"
+    ]
+  },
+  "Amplification Module Mk. II": {
+    "enemies": [
+      "Fallen Emperor",
+      "ARC Frigate"
+    ],
+    "route_ids": [
+      "arc"
+    ]
+  },
+  "Amplification Module Mk. III": {
+    "enemies": [
+      "Fallen Emperor",
+      "ARC Frigate"
+    ],
+    "route_ids": [
+      "arc"
+    ]
+  },
+  "Amplification Module Mk. IV": {
+    "enemies": [
+      "Fallen Emperor",
+      "ARC Frigate"
+    ],
+    "route_ids": [
+      "arc"
+    ]
+  },
+  "Amplification Module Mk. V": {
+    "enemies": [
+      "Fallen Emperor",
+      "ARC Frigate"
+    ],
+    "route_ids": [
+      "arc"
+    ]
+  },
+  "Amplified Fragments": {
+    "notes": [
+      "Amplified Weapons"
+    ],
+    "route_ids": [
+      "arc"
+    ]
+  },
+  "Angled Grip I": {
+    "traders": [
+      "Sold by Tian Wen (1,920 invertonlight=y, 5 per day)"
+    ]
+  },
+  "Angled Grip II": {
+    "traders": [
+      "Sold by Tian Wen (6,000 invertonlight=1, 5 per day)"
+    ],
+    "notes": [
+      "Requires a learned Blueprint",
+      "Reward from quests"
+    ]
+  },
+  "Angled Grip II Blueprint": {
+    "notes": [
+      "Research Station"
+    ]
+  },
+  "Angled Grip III": {
+    "traders": [
+      "Sold by Tian Wen (15,000 invertonlight=y, 1 per day)"
+    ]
+  },
+  "Antiseptic": {
+    "notes": [
+      "Reward from quests"
+    ],
+    "route_ids": [
+      "medical"
+    ]
+  },
+  "Anvil": {
+    "notes": [
+      "Requires a learned Blueprint",
+      "Quests: Anvil I: Anvil II: Anvil III: Anvil IV",
+      "Projects: Anvil I: Anvil II: Anvil III: Anvil IV"
+    ]
+  },
+  "Anvil Blueprint": {
+    "notes": [
+      "Research Station"
+    ]
+  },
+  "Anvil Splitter": {
+    "notes": [
+      "Reward from quests",
+      "Projects"
+    ]
+  },
+  "Aphelion": {
+    "notes": [
+      "Requires a learned Blueprint",
+      "Reward from quests",
+      "Projects"
+    ]
+  },
+  "Aphelion Blueprint": {
+    "containers": [
+      "Found in Stella Montis"
+    ]
+  },
+  "Apricot": {
+    "containers": [
+      "Found inside Wicker Baskets"
+    ],
+    "notes": [
+      "Apricot Tree"
+    ],
+    "route_ids": [
+      "nature"
+    ]
+  },
+  "ARC Alloy": {
+    "route_ids": [
+      "arc"
+    ]
+  },
+  "ARC Circuitry": {
+    "enemies": [
+      "Baron Husk",
+      "Bastion",
+      "Courier",
+      "Matriarch",
+      "Probe",
+      "Queen",
+      "Rocketeer",
+      "Surveyor"
+    ],
+    "notes": [
+      "Reward from quests",
+      "Projects"
+    ],
+    "route_ids": [
+      "arc"
+    ]
+  },
+  "ARC Conductive Coupler": {
+    "containers": [
+      "Harvester Payload",
+      "Rocketeer",
+      "Leaper"
+    ],
+    "route_ids": [
+      "arc"
+    ]
+  },
+  "ARC Coolant": {
+    "enemies": [
+      "Baron Husk",
+      "Comet",
+      "Fireball",
+      "Matriarch",
+      "Pop",
+      "Queen",
+      "Sentinel",
+      "Surveyor",
+      "Vaporizer"
+    ],
+    "route_ids": [
+      "arc"
+    ]
+  },
+  "ARC Data Module": {
+    "route_ids": [
+      "arc"
+    ]
+  },
+  "ARC Flex Rubber": {
+    "enemies": [
+      "ARC Probe",
+      "Baron Husk",
+      "Bastion",
+      "Bombardier",
+      "Leaper",
+      "Matriarch",
+      "Queen",
+      "Sentinel",
+      "Tick",
+      "Vaporizer"
+    ],
+    "route_ids": [
+      "arc"
+    ]
+  },
+  "ARC Insulated Coupler": {
+    "containers": [
+      "Harvester Payload",
+      "Matriarch"
+    ],
+    "route_ids": [
+      "arc"
+    ]
+  },
+  "ARC Motion Core": {
+    "enemies": [
+      "Bastion",
+      "Courier",
+      "Leaper",
+      "Matriarch",
+      "Probe",
+      "Queen",
+      "Rocketeer",
+      "Sentinel",
+      "Surveyor",
+      "Turbine"
+    ],
+    "notes": [
+      "Reward from quests"
+    ],
+    "route_ids": [
+      "arc"
+    ]
+  },
+  "ARC Performance Steel": {
+    "enemies": [
+      "Baron Husk",
+      "Bastion",
+      "Bombardier",
+      "Hornet",
+      "Leaper",
+      "Matriarch",
+      "Queen",
+      "Surveyor",
+      "Turbine"
+    ],
+    "notes": [
+      "Reward from quests"
+    ],
+    "route_ids": [
+      "arc"
+    ]
+  },
+  "ARC Plated Coupler": {
+    "containers": [
+      "Harvester Payload"
+    ],
+    "route_ids": [
+      "arc"
+    ]
+  },
+  "ARC Powercell": {
+    "best_method": "Destroy common ARC drones/machines or recycle Advanced ARC Powercells",
+    "summary": "Drops across all ARC enemies and doubles as an emergency shield recharge item. Easy to stock up while completing normal topside routes.",
+    "tips": [
+      "Clear patrols of smaller ARC drones along extraction paths for quick, low-risk drops.",
+      "Recycling an Advanced ARC Powercell in Speranza breaks it down into 2 standard ARC Powercells."
+    ],
+    "recommended_recyclables": [
+      "Advanced ARC Powercell"
+    ],
+    "route_ids": [
+      "arc"
+    ],
+    "notes": [
+      "Found inside ARC"
+    ],
+    "curated": true
+  },
+  "ARC Synthetic Resin": {
+    "enemies": [
+      "Baron Husk",
+      "Deforester Husk",
+      "Hornet",
+      "Firefly",
+      "Matriarch",
+      "Probe",
+      "Queen",
+      "Sentinel",
+      "Shredder",
+      "Snitch",
+      "Spotter",
+      "Turbine",
+      "Turret",
+      "Wasp"
+    ],
+    "notes": [
+      "Reward from quests"
+    ],
+    "route_ids": [
+      "arc"
+    ]
+  },
+  "ARC Thermo Lining": {
+    "enemies": [
+      "Baron Husk",
+      "Comet",
+      "Fireball",
+      "Matriarch",
+      "Pop",
+      "Queen",
+      "Sentinel",
+      "Snitch",
+      "Tick",
+      "Turbine",
+      "Turret",
+      "Wasp"
+    ],
+    "notes": [
+      "Reward from quests"
+    ],
+    "route_ids": [
+      "arc"
+    ]
+  },
+  "Arcade Duck": {
+    "containers": [
+      "Found inside chimneys while Bird City is active"
+    ]
+  },
+  "Archive Desk Lamp": {
+    "route_ids": [
+      "commercial",
+      "residential",
+      "old-world"
+    ]
+  },
+  "Arpeggio": {
+    "notes": [
+      "Quests: Arpeggio I: Arpeggio II: Arpeggio III: Arpeggio IV",
+      "Projects: Arpeggio I: Arpeggio II: Arpeggio III: Arpeggio IV"
+    ]
+  },
+  "Assessor Matrix": {
+    "containers": [
+      "ARC Assessor"
+    ],
+    "route_ids": [
+      "arc"
+    ]
+  },
+  "Assorted Seeds": {
+    "containers": [
+      "Fridge",
+      "Green Locker",
+      "Red Locker",
+      "Seed Drawer Box",
+      "Seed Vault",
+      "Wicker Basket"
+    ],
+    "notes": [
+      "Brought back by Scrappy"
+    ],
+    "route_ids": [
+      "nature"
+    ]
+  },
+  "Bandage": {
+    "traders": [
+      "Sold by Lance (750 invertonlight=y)"
+    ]
+  },
+  "Bantam": {
+    "notes": [
+      "Requires a learned Blueprint",
+      "Quests: Bantam I: Bantam II: Bantam III: Bantam IV",
+      "Projects: Bantam I: Bantam II: Bantam III: Bantam IV"
+    ]
+  },
+  "Bantam Blueprint": {
+    "notes": [
+      "Research Station"
+    ]
+  },
+  "Barricade Kit": {
+    "traders": [
+      "Sold by Apollo (1,920 invertonlight=y, 6 per day)"
+    ],
+    "notes": [
+      "Requires a learned Blueprint",
+      "Reward from quests"
+    ]
+  },
+  "Barricade Kit Blueprint": {
+    "notes": [
+      "Research Station"
+    ]
+  },
+  "Basic Camera": {
+    "traders": [
+      "Sold by Shani (1,920 Coins, 3 per day)"
+    ],
+    "notes": [
+      "Reward from quests",
+      "Projects"
+    ]
+  },
+  "Bastion Cell": {
+    "enemies": [
+      "Bastion"
+    ],
+    "notes": [
+      "Reward from quests",
+      "Projects"
+    ],
+    "route_ids": [
+      "arc"
+    ]
+  },
+  "Battered Paperback": {
+    "notes": [
+      "Reward from quests"
+    ]
+  },
+  "Battery": {
+    "containers": [
+      "Recording Panel",
+      "Oscilloscope",
+      "Computer",
+      "Terminal",
+      "Metal Crate",
+      "Control Console"
+    ],
+    "traders": [
+      "Sold by Celeste (5 Assorted Seeds, 10 per day)"
+    ],
+    "route_ids": [
+      "technological",
+      "electrical"
+    ]
+  },
+  "Bettina": {
+    "notes": [
+      "Requires a learned Blueprint",
+      "Quests: Bettina I: Bettina II: Bettina III: Bettina IV",
+      "Projects: Bettina I: Bettina II: Bettina III: Bettina IV"
+    ]
+  },
+  "Bettina Blueprint": {
+    "notes": [
+      "Research Station"
+    ]
+  },
+  "Bicycle Pump": {
+    "route_ids": [
+      "residential"
+    ]
+  },
+  "Binoculars": {
+    "traders": [
+      "Sold by Shani"
+    ],
+    "notes": [
+      "Reward from quests"
+    ]
+  },
+  "Blaze Grenade": {
+    "traders": [
+      "Sold by Apollo (4,800 Coins, 3 per day)"
+    ],
+    "notes": [
+      "Requires a learned Blueprint",
+      "Reward from quests"
+    ]
+  },
+  "Blaze Grenade Trap": {
+    "containers": [
+      "Skill: One Raider's Scraps"
+    ],
+    "notes": [
+      "Skill: Traveling Tinkerer (Allows to be crafted both in-round and in the workshop)"
+    ]
+  },
+  "Bloated Tuna Can": {
+    "route_ids": [
+      "residential",
+      "commercial"
+    ]
+  },
+  "Blue Gate Communication Tower Key": {
+    "notes": [
+      "Reward from quests"
+    ]
+  },
+  "Blue Light Stick": {
+    "traders": [
+      "Sold by Shani"
+    ],
+    "notes": [
+      "Requires a learned Blueprint",
+      "Reward from quests"
+    ]
+  },
+  "Bobcat": {
+    "notes": [
+      "Requires a learned Blueprint",
+      "Quests: Bobcat I: Bobcat II: Bobcat III: Bobcat IV",
+      "Projects: Bobcat I: Bobcat II: Bobcat III: Bobcat IV"
+    ]
+  },
+  "Bombardier Cell": {
+    "enemies": [
+      "Bombardier"
+    ],
+    "notes": [
+      "Reward from quests",
+      "Projects"
+    ],
+    "route_ids": [
+      "arc"
+    ]
+  },
+  "Breathtaking Snow Globe": {
+    "route_ids": [
+      "residential",
+      "old-world",
+      "commercial"
+    ]
+  },
+  "Broken Compass": {
+    "notes": [
+      "A Path Not Yours"
+    ]
+  },
+  "Broken Flashlight": {
+    "route_ids": [
+      "security"
+    ]
+  },
+  "Broken Guidance System": {
+    "notes": [
+      "Reward from quests",
+      "Projects"
+    ],
+    "route_ids": [
+      "exodus"
+    ]
+  },
+  "Broken Handheld Radio": {
+    "route_ids": [
+      "security"
+    ]
+  },
+  "Broken Taser": {
+    "route_ids": [
+      "security"
+    ]
+  },
+  "Bronze Statuette": {
+    "notes": [
+      "Compenstation gift for Expedition pause."
+    ]
+  },
+  "Bully Fragmenter": {
+    "enemies": [
+      "Bully",
+      "ARC Courier"
+    ],
+    "route_ids": [
+      "arc"
+    ]
+  },
+  "Bureau Desk Lamp": {
+    "route_ids": [
+      "commercial",
+      "residential",
+      "old-world"
+    ]
+  },
+  "Buried City Town Hall Key": {
+    "notes": [
+      "Reward from quests"
+    ]
+  },
+  "Burletta": {
+    "traders": [
+      "Sold by Tian Wen (8,700 invertonlight=y, 3 per day)"
+    ],
+    "notes": [
+      "Requires a learned Blueprint",
+      "Quests: Burletta I: Burletta II: Burletta III: Burletta IV",
+      "Projects: Burletta I: Burletta II: Burletta III: Burletta IV"
+    ]
+  },
+  "Burletta Blueprint": {
+    "notes": [
+      "Research Station"
+    ]
+  },
+  "Burned ARC Circuitry": {
+    "enemies": [
+      "Courier"
+    ],
+    "route_ids": [
+      "arc"
+    ]
+  },
+  "Burnt-Out Candles": {
+    "route_ids": [
+      "residential",
+      "old-world"
+    ]
+  },
+  "Cable Stripper": {
+    "route_ids": [
+      "mechanical",
+      "industrial"
+    ]
+  },
+  "Calculator": {
+    "containers": [
+      "Pendola Pass"
+    ],
+    "route_ids": [
+      "technological",
+      "electrical"
+    ]
+  },
+  "Camera Lens": {
+    "notes": [
+      "Reward from quests",
+      "Projects"
+    ],
+    "route_ids": [
+      "security"
+    ]
+  },
+  "Candle Holder": {
+    "notes": [
+      "Dam Battlegrounds > Pale Apartments",
+      "Dam Battlegrounds > Ruby Residence",
+      "Buried City > Plaza Rosa, Grandioso Apartments"
+    ],
+    "route_ids": [
+      "residential"
+    ]
+  },
+  "Candleberries": {
+    "containers": [
+      "Wicker Basket and Raider Cache during Cold Snap",
+      "Pendola Pass"
+    ],
+    "notes": [
+      "Candleberry bushes"
+    ],
+    "route_ids": [
+      "nature"
+    ]
+  },
+  "Canister": {
+    "traders": [
+      "Sold by Celeste (6 Assorted Seeds, 10 per day)"
+    ],
+    "notes": [
+      "Reward from quests"
+    ],
+    "route_ids": [
+      "commercial"
+    ]
+  },
+  "Canto": {
+    "notes": [
+      "Requires a learned Blueprint",
+      "Quests: Canto I: Canto II: Canto III: Canto IV",
+      "Projects: Canto I: Canto II: Canto III: Canto IV"
+    ]
+  },
+  "Canto Blueprint": {
+    "containers": [
+      "Found inside First Wave Caches"
+    ],
+    "notes": [
+      "Research Station"
+    ]
+  },
+  "Cat Bed": {
+    "route_ids": [
+      "commercial",
+      "residential"
+    ]
+  },
+  "Celeste's Journal": {
+    "notes": [
+      "Celeste's Journals"
+    ]
+  },
+  "Chemicals": {
+    "best_method": "Check Medical bags/cabinets and Industrial storage crates",
+    "summary": "Key ingredient for regen items, utility gear, and explosives. Medical wings give the highest density, while Industrial zones offer lower-risk filler.",
+    "tips": [
+      "Carry spare Adrenaline Shots or small meds only if you plan to recycle extras in Speranza.",
+      "Approach Medical zones late in a raid or clear carefully—every squad checks pharmacies."
+    ],
+    "recommended_recyclables": [
+      "ARC Coolant",
+      "Laboratory Reagents",
+      "Household Cleaner"
+    ],
+    "route_ids": [
+      "medical",
+      "industrial"
+    ],
+    "traders": [
+      "Sold by Celeste"
+    ],
+    "notes": [
+      "Brought back by Scrappy"
+    ],
+    "curated": true
+  },
+  "Coffee Pot": {
+    "containers": [
+      "Dam Battlegrounds > Pale Apartments",
+      "Dam Battlegrounds > Ruby Residence",
+      "Buried City > Plaza Rosa E Apartment",
+      "Buried City > Grandioso Apartments"
+    ],
+    "notes": [
+      "Reward from quests"
+    ],
+    "route_ids": [
+      "residential"
+    ]
+  },
+  "Colorful Shoes (Legendary)": {
+    "route_ids": [
+      "old-world",
+      "residential"
+    ]
+  },
+  "Combat Mk. 1": {
+    "traders": [
+      "Sold by Lance"
+    ],
+    "notes": [
+      "Reward from quests"
+    ]
+  },
+  "Combat Mk. 2": {
+    "traders": [
+      "Sold by Lance (6,000 invertonlight=y, 1 per day)"
+    ],
+    "notes": [
+      "Reward from quests"
+    ]
+  },
+  "Combat Mk. 3 (Aggressive)": {
+    "notes": [
+      "Requires a learned Blueprint",
+      "Reward from quests",
+      "Projects"
+    ]
+  },
+  "Combat Mk. 3 (Flanking)": {
+    "traders": [
+      "Sold by Lance (15,000 Coins, 1 per day)"
+    ]
+  },
+  "Combat Mk. 3 (Flanking) Blueprint": {
+    "notes": [
+      "Research Station"
+    ]
+  },
+  "Comet Igniter": {
+    "enemies": [
+      "Comet"
+    ],
+    "route_ids": [
+      "arc"
+    ]
+  },
+  "Compensator I": {
+    "notes": [
+      "Reward from quests"
+    ]
+  },
+  "Compensator II": {
+    "traders": [
+      "Sold by Shani (6000 invertonlight=1, 5 per day)"
+    ],
+    "notes": [
+      "Requires a learned Blueprint",
+      "Reward from quests"
+    ]
+  },
+  "Compensator II Blueprint": {
+    "notes": [
+      "Research Station"
+    ]
+  },
+  "Complex Gun Parts": {
+    "enemies": [
+      "Queen",
+      "Matriarch"
+    ],
+    "traders": [
+      "Sold by Celeste (60 Assorted Seeds, 1 per day)"
+    ],
+    "route_ids": [
+      "security"
+    ]
+  },
+  "Complex Gun Parts Blueprint": {
+    "notes": [
+      "Research Station"
+    ]
+  },
+  "Coolant": {
+    "route_ids": [
+      "mechanical"
+    ]
+  },
+  "Cooling Coil": {
+    "containers": [
+      "Car Hoods",
+      "Buses",
+      "Mobile Generators",
+      "Metal Crates",
+      "Car Tool Cabinets",
+      "Industrial Drawers",
+      "Red Locker"
+    ],
+    "route_ids": [
+      "industrial"
+    ]
+  },
+  "Cooling Fan": {
+    "containers": [
+      "Server Rack"
+    ],
+    "route_ids": [
+      "technological"
+    ]
+  },
+  "Cracked Bioscanner": {
+    "route_ids": [
+      "medical"
+    ]
+  },
+  "Crash Mat": {
+    "notes": [
+      "Requires a learned Blueprint",
+      "Reward from quests",
+      "Projects"
+    ]
+  },
+  "Crash Mat Blueprint": {
+    "notes": [
+      "Research Station"
+    ]
+  },
+  "Crude Explosives": {
+    "enemies": [
+      "Pop",
+      "Fireball"
+    ],
+    "notes": [
+      "Reward from quests"
+    ],
+    "route_ids": [
+      "industrial",
+      "security"
+    ]
+  },
+  "Crumpled Plastic Bottle": {
+    "route_ids": [
+      "residential"
+    ]
+  },
+  "Dam Control Tower Key": {
+    "notes": [
+      "Reward from quests"
+    ]
+  },
+  "Dam Staff Room Key": {
+    "notes": [
+      "Reward from quests"
+    ]
+  },
+  "Dam Surveillance Key": {
+    "notes": [
+      "Reward from quests"
+    ]
+  },
+  "Dam Testing Annex Key": {
+    "notes": [
+      "Reward from quests"
+    ]
+  },
+  "Damaged ARC Motion Core": {
+    "enemies": [
+      "Baron Husk",
+      "Courier"
+    ],
+    "route_ids": [
+      "arc"
+    ]
+  },
+  "Damaged ARC Powercell": {
+    "enemies": [
+      "Baron Husk"
+    ],
+    "route_ids": [
+      "arc"
+    ]
+  },
+  "Damaged Fireball Burner": {
+    "enemies": [
+      "Courier"
+    ],
+    "route_ids": [
+      "arc"
+    ]
+  },
+  "Damaged Heat Sink": {
+    "containers": [
+      "Server Rack"
+    ],
+    "route_ids": [
+      "technological"
+    ]
+  },
+  "Damaged Hornet Driver": {
+    "route_ids": [
+      "arc"
+    ]
+  },
+  "Damaged Leaper Pulse Unit": {
+    "route_ids": [
+      "arc"
+    ]
+  },
+  "Damaged Rocketeer Driver": {
+    "enemies": [
+      "Rocketeer Husk"
+    ],
+    "route_ids": [
+      "arc"
+    ]
+  },
+  "Damaged Snitch Scanner": {
+    "route_ids": [
+      "arc"
+    ]
+  },
+  "Damaged Tick Pod": {
+    "enemies": [
+      "ARC Courier"
+    ],
+    "route_ids": [
+      "arc"
+    ]
+  },
+  "Damaged Wasp Driver": {
+    "enemies": [
+      "Courier",
+      "Wasp Husk"
+    ],
+    "route_ids": [
+      "arc"
+    ]
+  },
+  "Dart Board": {
+    "route_ids": [
+      "commercial",
+      "residential"
+    ]
+  },
+  "Dead Flowers": {
+    "route_ids": [
+      "old-world",
+      "residential",
+      "commercial"
+    ]
+  },
+  "Deadline": {
+    "notes": [
+      "Requires a learned Blueprint",
+      "Can appear in Nomadic Envoys trades",
+      "Reward from quests",
+      "Projects"
+    ]
+  },
+  "Deadline Blueprint": {
+    "notes": [
+      "Research Station"
+    ]
+  },
+  "Defibrillator": {
+    "traders": [
+      "Sold by Lance (3,000 invertonlight=y)"
+    ],
+    "notes": [
+      "Requires a learned Blueprint",
+      "Reward from quests",
+      "Chance to appear in Free Loadout"
+    ]
+  },
+  "Defibrillator Blueprint": {
+    "notes": [
+      "Research Station"
+    ]
+  },
+  "Deflated Football": {
+    "route_ids": [
+      "residential"
+    ]
+  },
+  "Degraded ARC Rubber": {
+    "enemies": [
+      "Baron Husk"
+    ],
+    "route_ids": [
+      "arc"
+    ]
+  },
+  "Desk Lamp": {
+    "route_ids": [
+      "commercial",
+      "residential"
+    ]
+  },
+  "Differential Microphone": {
+    "route_ids": [
+      "technological",
+      "electrical"
+    ]
+  },
+  "Diving Goggles": {
+    "route_ids": [
+      "residential"
+    ]
+  },
+  "Dockmaster's Detector": {
+    "traders": [
+      "Sold by Apollo (1,920 Coins, 2 per day)"
+    ],
+    "notes": [
+      "Reward from quests"
+    ]
+  },
+  "Dodger's Note": {
+    "notes": [
+      "Outstanding Balance"
+    ]
+  },
+  "Dog Collar": {
+    "best_method": "Sweep Residential apartments and houses (especially Buried City)",
+    "summary": "Rare Residential recyclable famously required for the Scrappy 2 upgrade. Easy to miss or accidentally recycle if you are clearing stash space fast.",
+    "tips": [
+      "Hold onto 1 Dog Collar until Scrappy 2 is complete—do not recycle your first find for Fabric.",
+      "Run fast Buried City apartment loops hitting dressers, desks, and cabinets."
+    ],
+    "recommended_recyclables": [],
+    "route_ids": [
+      "residential"
+    ],
+    "curated": true
+  },
+  "Dolabra": {
+    "notes": [
+      "Requires a learned Blueprint",
+      "Reward from quests",
+      "Projects"
+    ]
+  },
+  "Dolabra Blueprint": {
+    "containers": [
+      "Found inside the ARC Assessor"
+    ]
+  },
+  "Doodly Duck": {
+    "containers": [
+      "Found inside chimneys while Bird City is active"
+    ]
+  },
+  "Door Blocker": {
+    "traders": [
+      "Sold by Apollo (810 invertonlight=y, 6 per day)"
+    ],
+    "notes": [
+      "Reward from quests"
+    ]
+  },
+  "Dried-Out ARC Resin": {
+    "enemies": [
+      "Baron Husk"
+    ],
+    "route_ids": [
+      "arc"
+    ]
+  },
+  "Duct Tape": {
+    "traders": [
+      "Sold by Celeste (6 Assorted Seeds, 10 per day)"
+    ],
+    "notes": [
+      "Reward from quests"
+    ],
+    "route_ids": [
+      "residential",
+      "commercial"
+    ]
+  },
+  "Durable Cloth": {
+    "notes": [
+      "Reward from quests"
+    ],
+    "route_ids": [
+      "medical",
+      "commercial"
+    ]
+  },
+  "Dusty Film Reel": {
+    "notes": [
+      "A Dead End"
+    ]
+  },
+  "Electrical Components": {
+    "enemies": [
+      "Rocketeer",
+      "Vaporizer"
+    ],
+    "notes": [
+      "Reward from quests"
+    ],
+    "route_ids": [
+      "electrical"
+    ]
+  },
+  "Emperor Gateway Conduit": {
+    "notes": [
+      "Requires a learned Blueprint",
+      "Reward Pass",
+      "Frozen Trail Premium Reward Pass"
+    ]
+  },
+  "Emperor Gateway Conduit Blueprint": {
+    "containers": [
+      "Found in Harvester Payload"
+    ],
+    "enemies": [
+      "ARC Surveyor"
+    ]
+  },
+  "Emperor Modulator": {
+    "enemies": [
+      "Fallen Emperor"
+    ],
+    "route_ids": [
+      "arc"
+    ]
+  },
+  "Empty Wine Bottle": {
+    "route_ids": [
+      "residential",
+      "commercial"
+    ]
+  },
+  "Energy Clip": {
+    "enemies": [
+      "Vaporizer"
+    ],
+    "traders": [
+      "Sold by Tian Wen (3,000 Coins, 20 per day)"
+    ],
+    "notes": [
+      "Reward from quests",
+      "Projects"
+    ]
+  },
+  "Equalizer": {
+    "notes": [
+      "Requires a learned Blueprint",
+      "Found inside the Harvester",
+      "Reward from quests",
+      "Projects"
+    ]
+  },
+  "Equalizer Blueprint": {
+    "containers": [
+      "Found inside Harvester"
+    ]
+  },
+  "Espresso Machine Parts": {
+    "notes": [
+      "Espresso"
+    ]
+  },
+  "ESR Analyzer": {
+    "notes": [
+      "Reward from quests",
+      "A Reveal In Ruins"
+    ]
+  },
+  "Exodus Modules": {
+    "traders": [
+      "Sold by Celeste (55 Assorted Seeds, 1 per day)"
+    ],
+    "notes": [
+      "Reward from quests"
+    ],
+    "route_ids": [
+      "exodus"
+    ]
+  },
+  "Exodus Technical Handbook": {
+    "containers": [
+      "Exodus"
+    ],
+    "notes": [
+      "Pendola Pass"
+    ],
+    "route_ids": [
+      "exodus"
+    ]
+  },
+  "Experimental Seed Sample": {
+    "notes": [
+      "The Root Of The Matter"
+    ]
+  },
+  "Expired Pasta": {
+    "route_ids": [
+      "commercial",
+      "residential"
+    ]
+  },
+  "Expired Respirator": {
+    "route_ids": [
+      "medical"
+    ]
+  },
+  "Explosive Compound": {
+    "enemies": [
+      "Comet"
+    ],
+    "notes": [
+      "Reward from quests"
+    ],
+    "route_ids": [
+      "industrial",
+      "security"
+    ]
+  },
+  "Explosive Mine": {
+    "notes": [
+      "Requires a learned Blueprint",
+      "Reward from quests"
+    ]
+  },
+  "Explosive Mine Blueprint": {
+    "notes": [
+      "Research Station"
+    ]
+  },
+  "Extended Barrel II Blueprint": {
+    "notes": [
+      "Research Station"
+    ]
+  },
+  "Extended Barrel III": {
+    "notes": [
+      "Reward from quests"
+    ]
+  },
+  "Extended Light Mag I": {
+    "traders": [
+      "Sold by Tian Wen (1,920 invertonlight=y, 5 per day)"
+    ],
+    "notes": [
+      "Reward from quests"
+    ]
+  },
+  "Extended Light Mag II": {
+    "traders": [
+      "Sold by Tian Wen (6,000 invertonlight=y, 3 per day)"
+    ],
+    "notes": [
+      "Reward from quests"
+    ]
+  },
+  "Extended Light Mag II Blueprint": {
+    "notes": [
+      "Research Station"
+    ]
+  },
+  "Extended Light Mag III": {
+    "notes": [
+      "Reward from quests",
+      "Projects"
+    ]
+  },
+  "Extended Medium Mag II": {
+    "notes": [
+      "Reward from quests"
+    ]
+  },
+  "Extended Medium Mag II Blueprint": {
+    "notes": [
+      "Research Station"
+    ]
+  },
+  "Extended Medium Mag III": {
+    "notes": [
+      "Reward from quests"
+    ]
+  },
+  "Extended Shotgun Mag II": {
+    "notes": [
+      "Reward from quests"
+    ]
+  },
+  "Extended Shotgun Mag II Blueprint": {
+    "notes": [
+      "Research Station"
+    ]
+  },
+  "Fabric": {
+    "best_method": "Loot Residential dressers/suitcases and recycle cloth-based items",
+    "summary": "Core medical and gear material needed for Durable Cloth and bandages. Quiet apartment loops yield stacks fast with minimal PvP risk.",
+    "tips": [
+      "Run Buried City residential buildings on low-cost kits to fill Fabric stacks safely.",
+      "Dog Collar recycles into 8 Fabric in Speranza, though you should keep at least one for Scrappy 2."
+    ],
+    "recommended_recyclables": [
+      "ARC Thermo Lining",
+      "Torn Blanket",
+      "Tattered Clothes"
+    ],
+    "route_ids": [
+      "residential",
+      "commercial"
+    ],
+    "traders": [
+      "Sold by Celeste (1 Assorted Seeds)"
+    ],
+    "notes": [
+      "Brought back by Scrappy"
+    ],
+    "curated": true
+  },
+  "Faded Photograph": {
+    "route_ids": [
+      "residential"
+    ]
+  },
+  "Familiar Duck": {
+    "containers": [
+      "Found inside chimneys while Bird City is active"
+    ]
+  },
+  "Fancy Plate": {
+    "route_ids": [
+      "old-world"
+    ]
+  },
+  "Ferro": {
+    "traders": [
+      "Tier 1 sold by Tian Wen",
+      "Tier 4 sold by Tian Wen (8,700 Coins, 3 per day)"
+    ],
+    "notes": [
+      "Quests: Ferro I: Ferro II: Ferro III: Ferro IV",
+      "Projects: Ferro I: Ferro II: Ferro III: Ferro IV"
+    ]
+  },
+  "Fertilizer": {
+    "containers": [
+      "Wicker Baskets"
+    ],
+    "notes": [
+      "Collecting",
+      "Garden Beds",
+      "Greenhouses in the Village on Blue Gate",
+      "Hydroponic Domes on Dam Battlegrounds"
+    ],
+    "route_ids": [
+      "nature"
+    ]
+  },
+  "Film Reel": {
+    "containers": [
+      "Dam > Pale Apartments",
+      "Dam > Ruby Residence",
+      "Buried City > Plaza Rosa",
+      "Buried City > Grandioso Apartments",
+      "Blue Gate > Village"
+    ],
+    "route_ids": [
+      "residential",
+      "old-world"
+    ]
+  },
+  "Fine Wristwatch": {
+    "route_ids": [
+      "residential",
+      "commercial"
+    ]
+  },
+  "Fireball Burner": {
+    "enemies": [
+      "Courier",
+      "Fireball"
+    ],
+    "route_ids": [
+      "arc"
+    ]
+  },
+  "Firecracker": {
+    "traders": [
+      "Sold by Shani"
+    ],
+    "notes": [
+      "Reward from quests",
+      "Projects"
+    ]
+  },
+  "Firefly Burner": {
+    "enemies": [
+      "Firefly"
+    ],
+    "route_ids": [
+      "arc"
+    ]
+  },
+  "Fireworks Box": {
+    "traders": [
+      "Sold by Shani (3 per day)"
+    ],
+    "notes": [
+      "Requires a learned Blueprint",
+      "Reward from quests"
+    ]
+  },
+  "Fireworks Box Blueprint": {
+    "containers": [
+      "Can be found during the Cold Snap map condition"
+    ]
+  },
+  "First Wave Compass": {
+    "notes": [
+      "Broken Monument"
+    ]
+  },
+  "First Wave Rations": {
+    "notes": [
+      "Broken Monument"
+    ]
+  },
+  "First Wave Tape": {
+    "notes": [
+      "Broken Monument"
+    ]
+  },
+  "Flame Spray": {
+    "containers": [
+      "Skill: One Raider's Scraps"
+    ],
+    "notes": [
+      "Skill: In-Round Crafting",
+      "Reward from quests"
+    ]
+  },
+  "Flashy Duck": {
+    "containers": [
+      "Found inside chimneys while Bird City is active"
+    ]
+  },
+  "Flow Controller": {
+    "containers": [
+      "Stella Montis"
+    ],
+    "route_ids": [
+      "exodus"
+    ]
+  },
+  "Flushing Terminal Key": {
+    "notes": [
+      "The Stench Of Corruption"
+    ]
+  },
+  "Fluted Rotor Core": {
+    "enemies": [
+      "Fallen Emperor"
+    ]
+  },
+  "Fossilized Lightning": {
+    "notes": [
+      "Reward from quests",
+      "Projects"
+    ],
+    "route_ids": [
+      "nature"
+    ]
+  },
+  "Free Loadout Augment": {
+    "notes": [
+      "Free Loadout"
+    ]
+  },
+  "Frequency Modulation Box": {
+    "containers": [
+      "Stella Montis"
+    ],
+    "route_ids": [
+      "exodus"
+    ]
+  },
+  "Fried Motherboard": {
+    "containers": [
+      "Server Rack",
+      "Recording Panel"
+    ],
+    "route_ids": [
+      "technological"
+    ]
+  },
+  "Frigate Diagnostic Node": {
+    "route_ids": [
+      "arc"
+    ]
+  },
+  "Frigate Inductor": {
+    "enemies": [
+      "ARC Frigate"
+    ],
+    "route_ids": [
+      "arc"
+    ]
+  },
+  "Frosty Duck": {
+    "containers": [
+      "Found inside chimneys while Bird City is active"
+    ]
+  },
+  "Fruit Mix": {
+    "notes": [
+      "Skill: In-Round Crafting"
+    ]
+  },
+  "Frying Pan": {
+    "route_ids": [
+      "residential"
+    ]
+  }
+}

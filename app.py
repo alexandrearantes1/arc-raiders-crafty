@@ -11,6 +11,8 @@ from urllib.parse import parse_qs, urlsplit
 
 ROOT = Path(__file__).resolve().parent
 CATALOG_PATH = ROOT / "data" / "catalog.json"
+GUIDES_DIR = ROOT / "data" / "guides"
+GUIDE_FILENAME_RE = re.compile(r"^[a-z0-9-]+\.json$")
 STATIC_FILES = {
     "/static/app.css": ROOT / "static" / "app.css",
     "/static/app.js": ROOT / "static" / "app.js",
@@ -43,6 +45,8 @@ def load_catalog():
             "wiki_url": record["wiki_url"],
             "source_url": record["source_url"],
             "icon_url": record.get("icon_url"),
+            "loot_areas": list(record.get("loot_areas", [])),
+            "source_tags": list(record.get("source_tags", [])),
         }
 
     recipes = {}
@@ -74,9 +78,24 @@ def load_catalog():
                     % (upgrade["label"], requirement["name"])
                 )
 
+    recycling = catalog.get("recycling", [])
+    for entry in recycling:
+        input_name = entry["input"]
+        if input_name not in items:
+            raise ValueError("Recycling entry references an unknown input: %s" % input_name)
+        for field in ("recycle", "salvage"):
+            for output in entry.get(field, []):
+                if output["name"] not in items:
+                    raise ValueError(
+                        "Recycling entry for %s references an unknown %s output: %s"
+                        % (input_name, field, output["name"])
+                    )
+
+    loot_area_icons = dict(catalog.get("loot_area_icons", {}))
+
     if not items:
         raise ValueError("The item catalog is empty.")
-    return items, recipes, upgrades
+    return items, recipes, upgrades, recycling, loot_area_icons
 
 
 def build_uses(recipes):
@@ -140,11 +159,46 @@ def build_upgrades_index(upgrades):
     return index
 
 
+def build_recycling_indexes(recycling):
+    """Build forward (recycles_to) and reverse (recycled_from) recycling/salvaging lookups."""
+    recycles_to = {}
+    recycled_from_map = {}
+
+    for entry in recycling:
+        input_name = entry["input"]
+        rec_outputs = list(entry.get("recycle", []))
+        sal_outputs = list(entry.get("salvage", []))
+        recycles_to[input_name] = {
+            "recycle": rec_outputs,
+            "salvage": sal_outputs,
+        }
+
+        for out in rec_outputs:
+            bucket = recycled_from_map.setdefault(out["name"], {})
+            slot = bucket.setdefault(input_name, {"name": input_name, "recycle_qty": None, "salvage_qty": None})
+            slot["recycle_qty"] = max(slot["recycle_qty"] or 0, out["quantity"])
+        for out in sal_outputs:
+            bucket = recycled_from_map.setdefault(out["name"], {})
+            slot = bucket.setdefault(input_name, {"name": input_name, "recycle_qty": None, "salvage_qty": None})
+            slot["salvage_qty"] = max(slot["salvage_qty"] or 0, out["quantity"])
+
+    recycled_from = {}
+    for output_name, sources in recycled_from_map.items():
+        entries = list(sources.values())
+        entries.sort(
+            key=lambda e: (-(e["recycle_qty"] or 0), -(e["salvage_qty"] or 0), e["name"].casefold())
+        )
+        recycled_from[output_name] = entries
+
+    return recycles_to, recycled_from
+
+
 _CATALOG_LOCK = threading.Lock()
-ITEMS, RECIPES, _UPGRADES = load_catalog()
+ITEMS, RECIPES, _UPGRADES, _RECYCLING, LOOT_AREA_ICONS = load_catalog()
 USES = build_uses(RECIPES)
 UNLOCKS_BY_BLUEPRINT = build_blueprint_unlocks(RECIPES)
 UPGRADES_BY_ITEM = build_upgrades_index(_UPGRADES)
+RECYCLES_TO, RECYCLED_FROM = build_recycling_indexes(_RECYCLING)
 _CATALOG_MTIME_NS = CATALOG_PATH.stat().st_mtime_ns
 
 
@@ -158,10 +212,11 @@ def reload_catalog_if_changed():
         mtime_ns = CATALOG_PATH.stat().st_mtime_ns
         if mtime_ns == _CATALOG_MTIME_NS:
             return
-        new_items, new_recipes, new_upgrades = load_catalog()
+        new_items, new_recipes, new_upgrades, new_recycling, new_loot_area_icons = load_catalog()
         new_uses = build_uses(new_recipes)
         new_unlocks = build_blueprint_unlocks(new_recipes)
         new_upgrades_index = build_upgrades_index(new_upgrades)
+        new_recycles_to, new_recycled_from = build_recycling_indexes(new_recycling)
         ITEMS.clear()
         ITEMS.update(new_items)
         RECIPES.clear()
@@ -172,11 +227,52 @@ def reload_catalog_if_changed():
         UNLOCKS_BY_BLUEPRINT.update(new_unlocks)
         UPGRADES_BY_ITEM.clear()
         UPGRADES_BY_ITEM.update(new_upgrades_index)
+        RECYCLES_TO.clear()
+        RECYCLES_TO.update(new_recycles_to)
+        RECYCLED_FROM.clear()
+        RECYCLED_FROM.update(new_recycled_from)
+        LOOT_AREA_ICONS.clear()
+        LOOT_AREA_ICONS.update(new_loot_area_icons)
         _CATALOG_MTIME_NS = mtime_ns
 
 
 def item_upgrades(item_id):
     return UPGRADES_BY_ITEM.get(item_id, [])
+
+
+def item_farming(item_id):
+    details = ITEMS[item_id]
+    raw_recycles_to = RECYCLES_TO.get(item_id)
+    recycles_to = {
+        "recycle": [
+            {**item_details(out["name"]), "quantity": out["quantity"]}
+            for out in (raw_recycles_to["recycle"] if raw_recycles_to else ())
+        ],
+        "salvage": [
+            {**item_details(out["name"]), "quantity": out["quantity"]}
+            for out in (raw_recycles_to["salvage"] if raw_recycles_to else ())
+        ],
+    }
+    recycled_from = [
+        {
+            **item_details(src["name"]),
+            "recycle_qty": src["recycle_qty"],
+            "salvage_qty": src["salvage_qty"],
+        }
+        for src in RECYCLED_FROM.get(item_id, ())
+    ]
+    loot_areas = list(details.get("loot_areas", []))
+    return {
+        "loot_areas": loot_areas,
+        "loot_area_icons": {
+            area: LOOT_AREA_ICONS[area]
+            for area in loot_areas
+            if area in LOOT_AREA_ICONS
+        },
+        "source_tags": list(details.get("source_tags", [])),
+        "recycled_from": recycled_from,
+        "recycles_to": recycles_to,
+    }
 
 
 def non_ingredient_items():
@@ -269,6 +365,8 @@ def item_details(name):
         "rarity": details["rarity"],
         "wiki_url": details["wiki_url"],
         "source_url": details["source_url"],
+        "loot_areas": list(details.get("loot_areas", [])),
+        "source_tags": list(details.get("source_tags", [])),
     }
 
 
@@ -421,6 +519,11 @@ class CraftyHandler(BaseHTTPRequestHandler):
             self.send_file(ROOT / "index.html")
         elif request.path in STATIC_FILES:
             self.send_file(STATIC_FILES[request.path])
+        elif request.path.startswith("/data/guides/"):
+            filename = request.path[len("/data/guides/") :]
+            self.send_guide_file(filename)
+        elif request.path == "/api/farming-routes":
+            self.send_guide_file("routes.json")
         elif request.path == "/api/items":
             self.search_items(parse_qs(request.query).get("q", [""])[0])
         elif request.path == "/api/starters":
@@ -431,6 +534,17 @@ class CraftyHandler(BaseHTTPRequestHandler):
             self.get_tree(parse_qs(request.query).get("item", [""])[0])
         else:
             self.send_json({"error": "Not found."}, 404)
+
+    def send_guide_file(self, filename):
+        if not GUIDE_FILENAME_RE.match(filename):
+            self.send_json({"error": "Not found."}, 404)
+            return
+        guides_root = GUIDES_DIR.resolve()
+        candidate = (guides_root / filename).resolve()
+        if candidate.parent != guides_root or not candidate.is_file():
+            self.send_json({"error": "Not found."}, 404)
+            return
+        self.send_file(candidate)
 
     def send_file(self, file_path):
         body = file_path.read_bytes()
@@ -477,6 +591,7 @@ class CraftyHandler(BaseHTTPRequestHandler):
                 "ingredients": recipe_options(name),
                 "used_in": related_items(name, "used_in"),
                 "upgrades": item_upgrades(name),
+                "farming": item_farming(name),
             }
         )
 

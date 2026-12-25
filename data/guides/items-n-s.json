@@ -1,0 +1,1130 @@
+{
+  "Noisemaker": {
+    "traders": [
+      "Sold by Apollo (1,920 invertonlight=y)"
+    ],
+    "notes": [
+      "Reward from quests"
+    ]
+  },
+  "Number Plate": {
+    "route_ids": [
+      "mechanical"
+    ]
+  },
+  "Nutrient Meter": {
+    "notes": [
+      "Unexpected Initiative"
+    ]
+  },
+  "Official Shutdown Documentation": {
+    "notes": [
+      "Last Entry"
+    ]
+  },
+  "Oil": {
+    "traders": [
+      "Sold by Celeste (6 Assorted Seeds, 10 per day)"
+    ],
+    "notes": [
+      "Reward from quests"
+    ],
+    "route_ids": [
+      "mechanical"
+    ]
+  },
+  "Old World Books": {
+    "notes": [
+      "Cold Storage"
+    ]
+  },
+  "Olives": {
+    "containers": [
+      "Found inside Wicker Baskets"
+    ],
+    "notes": [
+      "Olive Tree",
+      "Found in large quantities at the Olive Grove on Blue Gate"
+    ],
+    "route_ids": [
+      "nature"
+    ]
+  },
+  "Osprey": {
+    "notes": [
+      "Requires a learned Blueprint",
+      "Quests: Osprey I: Osprey II: Osprey III: Osprey IV",
+      "Projects: Osprey I: Osprey II: Osprey III: Osprey IV"
+    ]
+  },
+  "Osprey Blueprint": {
+    "notes": [
+      "Research Station"
+    ]
+  },
+  "Padded Stock": {
+    "traders": [
+      "Sold by Tian Wen (15,000 invertonlight=y, 1 per day)"
+    ]
+  },
+  "Painted Box": {
+    "route_ids": [
+      "old-world"
+    ]
+  },
+  "Patrol Car Key": {
+    "notes": [
+      "Reward from quests"
+    ]
+  },
+  "Photoelectric Cloak": {
+    "notes": [
+      "Reward from quests",
+      "Projects"
+    ]
+  },
+  "Piano": {
+    "route_ids": [
+      "residential",
+      "old-world"
+    ]
+  },
+  "Planks": {
+    "best_method": "Check Industrial warehouses and construction crates",
+    "summary": "Bulk Outpost upgrade material needed for Outpost Unlock (Stage 2) and Research Station 1.",
+    "tips": [
+      "Stock up early whenever you pass Industrial or storage rooms—you need 35 for Research Station 1 alone.",
+      "Keep a dedicated stash row until your Outpost stations are built."
+    ],
+    "recommended_recyclables": [],
+    "route_ids": [
+      "industrial",
+      "old-world"
+    ],
+    "traders": [
+      "Sold by Celeste"
+    ],
+    "curated": true
+  },
+  "Plastic Parts": {
+    "best_method": "Sweep Industrial/Residential containers and recycle common household scrap",
+    "summary": "Foundational material used across gadgets, ammo, and utility crafting. Easy to gather alongside Metal and Rubber Parts on any general loot run.",
+    "tips": [
+      "Recyclables like Alarm Clock (6× Plastic Parts in Speranza) are great weight-to-yield carries.",
+      "Use Speranza recycling over topside salvaging to avoid throwing away bonus Plastic Parts."
+    ],
+    "recommended_recyclables": [
+      "ARC Synthetic Resin",
+      "Cooling Fan",
+      "Alarm Clock"
+    ],
+    "route_ids": [
+      "industrial",
+      "residential",
+      "commercial"
+    ],
+    "containers": [
+      "Industrial Drawer",
+      "Server Rack"
+    ],
+    "traders": [
+      "Sold by Celeste"
+    ],
+    "notes": [
+      "Brought back by Scrappy"
+    ],
+    "curated": true
+  },
+  "Playing Cards": {
+    "route_ids": [
+      "commercial",
+      "residential"
+    ]
+  },
+  "Pneumatic Actuator": {
+    "enemies": [
+      "ARC Frigate",
+      "Fallen Emperor"
+    ]
+  },
+  "Polluted Air Filter": {
+    "route_ids": [
+      "industrial"
+    ]
+  },
+  "Pop Trigger": {
+    "enemies": [
+      "Courier",
+      "Pop"
+    ],
+    "route_ids": [
+      "arc"
+    ]
+  },
+  "Portable TV": {
+    "route_ids": [
+      "residential"
+    ]
+  },
+  "Possibly Toxic Plant": {
+    "notes": [
+      "A New Type Of Plant"
+    ]
+  },
+  "Poster Of Natural Wonders": {
+    "route_ids": [
+      "commercial",
+      "residential"
+    ]
+  },
+  "Potted Plant": {
+    "route_ids": [
+      "residential"
+    ]
+  },
+  "Pottery": {
+    "route_ids": [
+      "old-world",
+      "residential"
+    ]
+  },
+  "Power Bank": {
+    "route_ids": [
+      "electrical",
+      "residential",
+      "commercial"
+    ]
+  },
+  "Power Cable": {
+    "notes": [
+      "Reward from quests",
+      "Projects"
+    ],
+    "route_ids": [
+      "electrical",
+      "residential",
+      "commercial"
+    ]
+  },
+  "Power Rod": {
+    "notes": [
+      "Reward from quests",
+      "Projects"
+    ],
+    "route_ids": [
+      "exodus"
+    ]
+  },
+  "Powered Descender": {
+    "notes": [
+      "Requires a learned Blueprint",
+      "Reward from quests",
+      "Projects"
+    ]
+  },
+  "Powered Descender Blueprint": {
+    "notes": [
+      "Research Station"
+    ]
+  },
+  "Precision Gimbal": {
+    "notes": [
+      "Safe Harbor"
+    ]
+  },
+  "Pressure Regulator": {
+    "containers": [
+      "Harvester Payload",
+      "Fallen Emperor"
+    ]
+  },
+  "Prickly Pear": {
+    "containers": [
+      "Found inside Wicker Baskets"
+    ],
+    "notes": [
+      "Prickly Pear Cactus"
+    ],
+    "route_ids": [
+      "nature"
+    ]
+  },
+  "Processor": {
+    "containers": [
+      "Server Rack",
+      "Recording Panel",
+      "Oscilloscope",
+      "Computer"
+    ],
+    "traders": [
+      "Sold by Celeste, (10 Assorted Seeds, 5 per day)"
+    ],
+    "notes": [
+      "Reward from quests"
+    ],
+    "route_ids": [
+      "technological"
+    ]
+  },
+  "Project Heartwood Blueprints": {
+    "notes": [
+      "Stable Housing"
+    ]
+  },
+  "Project Pathos Empathy Core": {
+    "notes": [
+      "Empathetic Prototypes"
+    ]
+  },
+  "Projector": {
+    "route_ids": [
+      "residential"
+    ]
+  },
+  "Propellant Valve Assembly": {
+    "containers": [
+      "ARC Frigate",
+      "Pendola Pass",
+      "Fallen Emperor"
+    ]
+  },
+  "Pulse Mine": {
+    "traders": [
+      "Sold by Apollo (1,410 Coins, 3 per day)"
+    ],
+    "notes": [
+      "Requires a learned Blueprint",
+      "Reward from quests"
+    ]
+  },
+  "Pulse Mine Blueprint": {
+    "notes": [
+      "Research Station"
+    ]
+  },
+  "Queen Reactor": {
+    "enemies": [
+      "Queen"
+    ],
+    "notes": [
+      "Reward from quests",
+      "Projects"
+    ],
+    "route_ids": [
+      "arc"
+    ]
+  },
+  "Radial Press": {
+    "route_ids": [
+      "mechanical",
+      "industrial"
+    ]
+  },
+  "Radio": {
+    "notes": [
+      "Reward from quests",
+      "Projects"
+    ],
+    "route_ids": [
+      "commercial",
+      "residential"
+    ]
+  },
+  "Radio Relay": {
+    "containers": [
+      "Stella Montis"
+    ],
+    "route_ids": [
+      "exodus"
+    ]
+  },
+  "Raider Flag": {
+    "notes": [
+      "A Symbol Of Unification"
+    ]
+  },
+  "Raider Hatch Key": {
+    "traders": [
+      "Sold by Shani (9000 invertonlight=1, 2 per day)"
+    ],
+    "notes": [
+      "Reward from quests",
+      "Projects"
+    ]
+  },
+  "Raider Logbook": {
+    "route_ids": [
+      "raider"
+    ]
+  },
+  "Rascal": {
+    "notes": [
+      "Requires a learned Blueprint",
+      "Quests: Rascal I: Rascal II: Rascal III: Rascal IV",
+      "Projects: Rascal I: Rascal II: Rascal III: Rascal IV"
+    ]
+  },
+  "Rascal Blueprint": {
+    "notes": [
+      "Research Station"
+    ]
+  },
+  "Rattler": {
+    "notes": [
+      "Quests: Rattler I: Rattler II: Rattler III: Rattler IV",
+      "Projects: Rattler I: Rattler II: Rattler III: Rattler IV"
+    ]
+  },
+  "Recorder": {
+    "traders": [
+      "Sold by Apollo (3,000 invertonlight=y, 6 per day)"
+    ],
+    "route_ids": [
+      "residential"
+    ]
+  },
+  "Red Coral Jewelry": {
+    "route_ids": [
+      "residential",
+      "old-world",
+      "commercial"
+    ]
+  },
+  "Red Light Stick": {
+    "traders": [
+      "Sold by Shani"
+    ],
+    "notes": [
+      "Requires a learned Blueprint",
+      "Reward from quests"
+    ]
+  },
+  "Remote Control": {
+    "route_ids": [
+      "residential"
+    ]
+  },
+  "Remote Raider Flare": {
+    "traders": [
+      "Sold by Shani",
+      "Requires a learned Blueprint"
+    ],
+    "notes": [
+      "Reward from quests"
+    ]
+  },
+  "Remote Raider Flare Blueprint": {
+    "notes": [
+      "Research Station"
+    ]
+  },
+  "Renegade": {
+    "traders": [
+      "Sold by Tian Wen (21,000 Coins, 1 per day)"
+    ],
+    "notes": [
+      "Quests: Renegade I: Renegade II: Renegade III: Renegade IV",
+      "Projects: Renegade I: Renegade II: Renegade III: Renegade IV"
+    ]
+  },
+  "Resin": {
+    "containers": [
+      "Found inside Wicker Baskets"
+    ],
+    "route_ids": [
+      "nature"
+    ]
+  },
+  "Ripped Safety Vest": {
+    "route_ids": [
+      "industrial"
+    ]
+  },
+  "Riven Tides Hotel Keycard No. 107": {
+    "notes": [
+      "Reward from quests"
+    ]
+  },
+  "Riven Tides Hotel Keycard No. 404": {
+    "notes": [
+      "Unknown"
+    ]
+  },
+  "Rocket Thruster": {
+    "containers": [
+      "Stella Montis",
+      "Spaceport",
+      "Rocket Assembly"
+    ],
+    "route_ids": [
+      "exodus"
+    ]
+  },
+  "Rocketeer Driver": {
+    "enemies": [
+      "Rocketeer",
+      "Rocketeer Husk"
+    ],
+    "route_ids": [
+      "arc"
+    ]
+  },
+  "Roots": {
+    "notes": [
+      "At the base of specific trees",
+      "Wicker Baskets"
+    ],
+    "route_ids": [
+      "nature"
+    ]
+  },
+  "Rope": {
+    "traders": [
+      "Sold by Celeste (10 Assorted Seeds, 5 per day)"
+    ],
+    "route_ids": [
+      "residential",
+      "commercial"
+    ]
+  },
+  "Rosary": {
+    "notes": [
+      "Reward from quests"
+    ],
+    "route_ids": [
+      "old-world",
+      "residential"
+    ]
+  },
+  "Rotary Encoder": {
+    "containers": [
+      "Stella Montis"
+    ],
+    "route_ids": [
+      "exodus"
+    ]
+  },
+  "Rubber Duck": {
+    "containers": [
+      "Found inside Chimneys while Bird City is active"
+    ]
+  },
+  "Rubber Pad": {
+    "route_ids": [
+      "electrical"
+    ]
+  },
+  "Rubber Parts": {
+    "best_method": "Loot Mechanical & Industrial zones and recycle rubber-heavy scrap",
+    "summary": "Core crafting input for Mechanical Components, weapon parts, and utility gear. Industrial depots and garage yards are the most consistent farming loops.",
+    "tips": [
+      "Hit maintenance bays and car yards for fast Rubber Parts alongside Metal Parts.",
+      "Check Scrappy and Celeste between raids to top off small crafting deficits."
+    ],
+    "recommended_recyclables": [
+      "Rubber Pad",
+      "ARC Flex Rubber",
+      "Steel Cable"
+    ],
+    "route_ids": [
+      "mechanical",
+      "industrial"
+    ],
+    "traders": [
+      "Sold by Celeste"
+    ],
+    "notes": [
+      "Brought back by Scrappy"
+    ],
+    "curated": true
+  },
+  "Ruined Accordion": {
+    "route_ids": [
+      "residential"
+    ]
+  },
+  "Ruined Augment": {
+    "notes": [
+      "Knocked-out Raiders"
+    ]
+  },
+  "Ruined Baton": {
+    "route_ids": [
+      "security"
+    ]
+  },
+  "Ruined Handcuffs": {
+    "route_ids": [
+      "security"
+    ]
+  },
+  "Ruined Parachute": {
+    "route_ids": [
+      "exodus"
+    ]
+  },
+  "Ruined Riot Shield": {
+    "route_ids": [
+      "security"
+    ]
+  },
+  "Ruined Tactical Vest": {
+    "route_ids": [
+      "security"
+    ]
+  },
+  "Rusted Bolts": {
+    "route_ids": [
+      "industrial",
+      "mechanical"
+    ]
+  },
+  "Rusted Gear": {
+    "containers": [
+      "Buses",
+      "Car Hoods",
+      "Car Tool Cabinets",
+      "Control Panels",
+      "Metal Crates",
+      "Mobile Generators",
+      "Industrial Drawers"
+    ],
+    "notes": [
+      "Reward from quests",
+      "Projects"
+    ],
+    "route_ids": [
+      "industrial"
+    ]
+  },
+  "Rusted Shut Medical Kit": {
+    "route_ids": [
+      "medical"
+    ]
+  },
+  "Rusted Tools": {
+    "containers": [
+      "Bus Side Trunk",
+      "Bus Rear Trunk",
+      "Metal Crate"
+    ],
+    "route_ids": [
+      "mechanical",
+      "industrial"
+    ]
+  },
+  "Rusty ARC Steel": {
+    "route_ids": [
+      "arc"
+    ]
+  },
+  "Sample Cleaner": {
+    "containers": [
+      "Stella Montis"
+    ],
+    "route_ids": [
+      "exodus"
+    ]
+  },
+  "Scout Patrol Note": {
+    "notes": [
+      "Dust on the Wires"
+    ]
+  },
+  "Secret Meeting Info": {
+    "notes": [
+      "Furtive Meetings"
+    ]
+  },
+  "Seed Vault Box Key": {
+    "notes": [
+      "Last Entry"
+    ]
+  },
+  "Seeker Grenade": {
+    "traders": [
+      "Sold by Apollo (1,920 invertonlight=y, 6 per day)"
+    ],
+    "notes": [
+      "Requires a learned Blueprint",
+      "Reward from quests",
+      "Projects"
+    ]
+  },
+  "Seeker Grenade Blueprint": {
+    "notes": [
+      "Research Station"
+    ]
+  },
+  "Sensors": {
+    "containers": [
+      "Android",
+      "Server Rack"
+    ],
+    "enemies": [
+      "Snitch",
+      "Surveyor"
+    ],
+    "traders": [
+      "Sold by Celeste (10 Assorted Seeds, 5 per day)"
+    ],
+    "notes": [
+      "Reward from quests"
+    ],
+    "route_ids": [
+      "security",
+      "technological"
+    ]
+  },
+  "Sentinel Firing Core": {
+    "enemies": [
+      "Courier",
+      "Sentinel"
+    ],
+    "notes": [
+      "Reward from quests",
+      "Projects"
+    ],
+    "route_ids": [
+      "arc"
+    ]
+  },
+  "Sextant": {
+    "notes": [
+      "Reward from quests"
+    ]
+  },
+  "Shaker": {
+    "notes": [
+      "Skill: Traveling Tinkerer",
+      "Reward from quests"
+    ],
+    "route_ids": [
+      "residential"
+    ]
+  },
+  "Sheet Metal": {
+    "traders": [
+      "Sold by Celeste"
+    ]
+  },
+  "Shield Recharger": {
+    "traders": [
+      "Sold by Lance"
+    ]
+  },
+  "Shotgun Ammo": {
+    "containers": [
+      "Ammo Box",
+      "Raider Cache"
+    ],
+    "enemies": [
+      "ARC Reclaimer",
+      "Bully",
+      "Shredder"
+    ],
+    "traders": [
+      "Sold by Tian Wen"
+    ],
+    "notes": [
+      "Reward from quests"
+    ]
+  },
+  "Shotgun Choke II": {
+    "traders": [
+      "Sold by Tian Wen (6,000 invertonlight=y, 3 per day)"
+    ],
+    "notes": [
+      "Reward from quests"
+    ]
+  },
+  "Shotgun Choke II Blueprint": {
+    "notes": [
+      "Research Station"
+    ]
+  },
+  "Showstopper": {
+    "notes": [
+      "Requires a learned Blueprint",
+      "Reward from quests"
+    ]
+  },
+  "Showstopper Blueprint": {
+    "notes": [
+      "Research Station"
+    ]
+  },
+  "Shrapnel Grenade": {
+    "traders": [
+      "Sold by Apollo (2,400 Coins, 3 per day)"
+    ],
+    "notes": [
+      "Reward from quests"
+    ]
+  },
+  "Shredder Gyro": {
+    "best_method": "Defeat Shredder ARC units and loot their wreckage",
+    "summary": "Rare ARC recyclable required for projects, repairs, and unlocking the Il Toro Blueprint. Also recycles cleanly into ARC Alloy and Mechanical Components.",
+    "tips": [
+      "Save at least 5 Shredder Gyros before recycling if you still need to unlock the Il Toro Blueprint.",
+      "Salvaging topside yields 2 Mechanical Components, so only salvage if you cannot extract safely."
+    ],
+    "recommended_recyclables": [],
+    "route_ids": [
+      "arc"
+    ],
+    "enemies": [
+      "Shredder"
+    ],
+    "curated": true
+  },
+  "Signal Amplifier": {
+    "containers": [
+      "Stella Montis"
+    ],
+    "route_ids": [
+      "exodus"
+    ]
+  },
+  "Silencer I": {
+    "traders": [
+      "Sold by Tian Wen (6,000 invertonlight=y, 1 per day)"
+    ],
+    "notes": [
+      "Requires a learned Blueprint"
+    ]
+  },
+  "Silencer I Blueprint": {
+    "notes": [
+      "Research Station"
+    ]
+  },
+  "Silencer II": {
+    "notes": [
+      "Reward from quests"
+    ]
+  },
+  "Silencer II Blueprint": {
+    "notes": [
+      "Research Station"
+    ]
+  },
+  "Silencer III": {
+    "notes": [
+      "Reward from quests",
+      "Projects"
+    ]
+  },
+  "Silver Teaspoon Set": {
+    "route_ids": [
+      "old-world",
+      "commercial",
+      "residential"
+    ]
+  },
+  "Simple Gun Parts": {
+    "best_method": "Loot Security outposts, Weapon Cases, and recycle spare weapons",
+    "summary": "Essential weapon crafting and upkeep component. Security checkpoints and locked rooms offer the fastest direct drops.",
+    "tips": [
+      "Check weapon cases in side bunkers and outpost guard rooms before risking central hot zones.",
+      "Break down unwanted low-tier weapons in Speranza when you need a burst of gun parts."
+    ],
+    "recommended_recyclables": [],
+    "route_ids": [
+      "security",
+      "raider"
+    ],
+    "enemies": [
+      "Wasps",
+      "Hornets",
+      "Turrets",
+      "Sentinels",
+      "Shredders"
+    ],
+    "traders": [
+      "Sold by Celeste (7 Assorted Seeds, 5 per day)"
+    ],
+    "notes": [
+      "Reward from quests"
+    ],
+    "curated": true
+  },
+  "Skulker Targeter": {
+    "enemies": [
+      "ARC Courier",
+      "Skulker"
+    ],
+    "route_ids": [
+      "arc"
+    ]
+  },
+  "Smoke Grenade": {
+    "traders": [
+      "Sold by Apollo (3,000 invertonlight=y, 6 per day)"
+    ],
+    "notes": [
+      "Requires a learned Blueprint",
+      "Reward from quests"
+    ]
+  },
+  "Smoke Grenade Blueprint": {
+    "notes": [
+      "Research Station"
+    ]
+  },
+  "Smoke Grenade Trap": {
+    "containers": [
+      "Skill: One Raider's Scraps"
+    ],
+    "notes": [
+      "Skill: Traveling Tinkerer (Allows it to be crafted both in-round and in the workshop)",
+      "Reward from quests"
+    ]
+  },
+  "Snap Blast Grenade": {
+    "traders": [
+      "Sold by Apollo (2,400 invertonlight=y, 3 per day)"
+    ],
+    "notes": [
+      "Reward from quests"
+    ]
+  },
+  "Snap Hook": {
+    "notes": [
+      "Requires a learned Blueprint",
+      "Reward from quests",
+      "Projects"
+    ]
+  },
+  "Snitch Scanner": {
+    "enemies": [
+      "Snitch"
+    ],
+    "route_ids": [
+      "arc"
+    ]
+  },
+  "Snowball": {
+    "notes": [
+      "Collecting from Snow Piles on maps with the Cold Snap map modifier."
+    ]
+  },
+  "Spaceport Container Storage Key": {
+    "notes": [
+      "Reward from quests"
+    ]
+  },
+  "Spaceport Control Tower Key": {
+    "notes": [
+      "Reward from quests"
+    ]
+  },
+  "Spaceport Trench Tower Key": {
+    "notes": [
+      "Reward from quests"
+    ]
+  },
+  "Speaker Component": {
+    "traders": [
+      "Sold by Celeste (10 Assorted Seeds, 5 per day)"
+    ],
+    "notes": [
+      "Reward from quests"
+    ],
+    "route_ids": [
+      "commercial"
+    ]
+  },
+  "Spectrometer": {
+    "containers": [
+      "Stella Montis",
+      "Riven Tides"
+    ],
+    "route_ids": [
+      "exodus"
+    ]
+  },
+  "Spectrum Analyzer": {
+    "containers": [
+      "Stella Montis",
+      "Pendola Pass"
+    ],
+    "route_ids": [
+      "exodus"
+    ]
+  },
+  "Spotter Relay": {
+    "enemies": [
+      "Courier",
+      "Spotter"
+    ],
+    "notes": [
+      "Reward from quests",
+      "Projects"
+    ],
+    "route_ids": [
+      "arc"
+    ]
+  },
+  "Spring Cushion": {
+    "route_ids": [
+      "residential",
+      "commercial"
+    ]
+  },
+  "Stable Stock I": {
+    "traders": [
+      "Sold by Tian Wen"
+    ],
+    "notes": [
+      "Reward from quests"
+    ]
+  },
+  "Stable Stock II": {
+    "notes": [
+      "Requires a learned Blueprint",
+      "Reward from quests"
+    ]
+  },
+  "Stable Stock II Blueprint": {
+    "notes": [
+      "Research Station"
+    ]
+  },
+  "Stable Stock III": {
+    "traders": [
+      "Sold by Tian Wen (15,000 invertonlight=y, 1 per day)"
+    ],
+    "notes": [
+      "Reward from quests"
+    ]
+  },
+  "Stack Of Movie Tapes": {
+    "notes": [
+      "Movie Night"
+    ]
+  },
+  "Statuette": {
+    "route_ids": [
+      "old-world",
+      "residential"
+    ]
+  },
+  "Steel Cable": {
+    "best_method": "Loot Industrial & Mechanical zones",
+    "summary": "Sturdy component needed for Expand Outpost upgrades and general workshop crafting.",
+    "tips": [
+      "Check freight shelves and maintenance lockers on Dam Battlegrounds and Spaceport.",
+      "Stash 3 for Expand Outpost before recycling extras."
+    ],
+    "recommended_recyclables": [],
+    "route_ids": [
+      "industrial",
+      "mechanical"
+    ],
+    "traders": [
+      "Sold by Celeste (20 Assorted Seeds, 5 per day)"
+    ],
+    "curated": true
+  },
+  "Steel Spring": {
+    "containers": [
+      "Metal Crate"
+    ],
+    "traders": [
+      "Sold by Celeste (6 Assorted Seeds, 10 per day)"
+    ],
+    "notes": [
+      "Reward from quests"
+    ],
+    "route_ids": [
+      "industrial"
+    ]
+  },
+  "Stencil Parts": {
+    "route_ids": [
+      "commercial",
+      "residential",
+      "industrial"
+    ]
+  },
+  "Sterilized Bandage": {
+    "traders": [
+      "Sold by Lance (6,000 invertonlight=y, 3 per day)"
+    ],
+    "notes": [
+      "Reward from quests"
+    ]
+  },
+  "Stiletto": {
+    "notes": [
+      "Requires a learned Blueprint",
+      "Quests: Stiletto I: Stiletto II: Stiletto III: Stiletto IV",
+      "Projects: Stiletto I: Stiletto II: Stiletto III: Stiletto IV"
+    ]
+  },
+  "Stiletto Blueprint": {
+    "notes": [
+      "Research Station"
+    ]
+  },
+  "Stitcher": {
+    "traders": [
+      "Sold by Tian Wen"
+    ],
+    "notes": [
+      "Quests: Stitcher I: Stitcher II: Stitcher III: Stitcher IV",
+      "Projects: Stitcher I: Stitcher II: Stitcher III: Stitcher IV"
+    ]
+  },
+  "Surge Coil": {
+    "traders": [
+      "Sold by Apollo (6,300 Coins, 3 per day)"
+    ],
+    "notes": [
+      "Requires a learned Blueprint",
+      "Reward from quests"
+    ]
+  },
+  "Surge Coil Blueprint": {
+    "notes": [
+      "Research Station"
+    ]
+  },
+  "Surge Shield Recharger": {
+    "traders": [
+      "Sold by Lance (3,600 invertonlight=y, 5 per day)"
+    ],
+    "notes": [
+      "Reward from quests"
+    ]
+  },
+  "Surveyor Vault": {
+    "enemies": [
+      "Courier",
+      "Surveyor"
+    ],
+    "route_ids": [
+      "arc"
+    ]
+  },
+  "Synthesized Fuel": {
+    "traders": [
+      "Sold by Celeste (14 Assorted Seeds, 5 per day)"
+    ],
+    "notes": [
+      "Reward from quests"
+    ],
+    "route_ids": [
+      "exodus"
+    ]
+  },
+  "Syringe": {
+    "traders": [
+      "Sold by Celeste (10 Assorted Seeds, 5 per day)"
+    ],
+    "route_ids": [
+      "medical"
+    ]
+  }
+}

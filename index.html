@@ -4,7 +4,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="theme-color" content="#080b12">
-    <meta name="description" content="Explore the Arc Raiders crafting tree. Find what an item needs and what you can make with it.">
+    <meta name="description" content="Explore the Arc Raiders crafting tree, resource farming guides, loot zones, and recycling yields.">
     <title>Crafty — Arc Raiders crafting companion</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -63,6 +63,7 @@
                         <div class="view-switch" role="group" aria-label="Workspace view">
                             <button id="mode-tree" class="view-switch-btn is-active" type="button" aria-pressed="true">Item tree</button>
                             <button id="mode-non-ingredients" class="view-switch-btn" type="button" aria-pressed="false">Non-ingredients <span id="non-ingredients-count" class="view-switch-count" hidden></span></button>
+                            <button id="mode-farming-zones" class="view-switch-btn" type="button" aria-pressed="false">Farming zones <span id="farming-zones-count" class="view-switch-count" hidden></span></button>
                         </div>
                         <span class="demo-badge"><span></span> COMMUNITY CATALOG</span>
                     </div>
@@ -95,10 +96,22 @@
                         </div>
                         <div id="ingredients-tree" class="branch-list"></div>
                         <p id="no-ingredients" class="empty-branch" hidden>No direct ingredients — this is a raw material.</p>
+                        <div id="raw-acquisition" class="raw-acquisition" hidden></div>
                     </section>
 
                     <div class="focus-column">
                         <div id="focus-item" class="focus-card" aria-label="Selected item"></div>
+                        <section id="item-farming" class="farming-card" aria-labelledby="farming-title" hidden>
+                            <div class="farming-heading">
+                                <span class="farming-badge-dot" aria-hidden="true"></span>
+                                <h3 id="farming-title">WHERE TO FIND</h3>
+                            </div>
+                            <div id="farming-summary-body" class="farming-summary-body"></div>
+                            <button id="open-farming-guide" class="farming-guide-btn" type="button">
+                                <span id="open-farming-guide-label">Farming guide</span>
+                                <span aria-hidden="true">→</span>
+                            </button>
+                        </section>
                         <section id="item-upgrades" class="upgrade-card" aria-labelledby="upgrades-title" hidden>
                             <div class="upgrade-heading">
                                 <span class="upgrade-badge-dot" aria-hidden="true"></span>
@@ -159,6 +172,26 @@
                     </div>
                     <p id="non-ingredients-empty" class="empty-branch non-ingredients-empty" hidden>No non-ingredient items match the current filters.</p>
                 </section>
+                <section id="farming-zones-view" class="farming-zones-view" aria-labelledby="view-title" hidden>
+                    <div class="farming-zones-toolbar">
+                        <div class="non-ingredients-summary">
+                            <p id="farming-zones-summary"></p>
+                            <button id="farming-zones-reset" class="filter-reset-btn" type="button" hidden>Reset filters</button>
+                        </div>
+                        <div class="farming-zones-filters">
+                            <input id="farming-zones-filter" type="search" placeholder="Filter zones, maps, or containers…" autocomplete="off" spellcheck="false" aria-label="Filter farming zones">
+                            <select id="farming-zones-risk" aria-label="Filter by risk level">
+                                <option value="">All risk levels</option>
+                                <option value="low">Low risk</option>
+                                <option value="medium">Medium risk</option>
+                                <option value="high">High risk</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div id="farming-zone-detail" class="zone-detail-panel" hidden></div>
+                    <div id="farming-zones-grid" class="zone-grid"></div>
+                    <p id="farming-zones-empty" class="empty-branch non-ingredients-empty" hidden>No farming zones match the current filters.</p>
+                </section>
             </section>
 
             <footer class="footer">
@@ -167,10 +200,28 @@
                     DATA: <a href="https://github.com/wangyz1999/arcforge" target="_blank" rel="noopener noreferrer">ARC FORGE</a>
                     / <a href="https://arcraiders.wiki/" target="_blank" rel="noopener noreferrer">ARC RAIDERS WIKI</a>
                     / <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener noreferrer">CC BY-SA 4.0</a>
-                    <span class="footer-divider">/</span> SNAPSHOT 2026-12-03
+                    <span class="footer-divider">/</span> SNAPSHOT 2026-12-25
                 </span>
             </footer>
         </main>
+        <div id="guide-backdrop" class="guide-backdrop" hidden></div>
+        <aside id="guide-drawer" class="guide-drawer" role="dialog" aria-modal="true" aria-labelledby="guide-drawer-title" hidden>
+            <div class="guide-drawer-header">
+                <div class="guide-drawer-identity">
+                    <div id="guide-drawer-icon" class="guide-drawer-icon-slot" aria-hidden="true"></div>
+                    <div class="guide-drawer-title-group">
+                        <span class="guide-drawer-eyebrow">FARMING INTEL</span>
+                        <h2 id="guide-drawer-title">Farming guide</h2>
+                        <p id="guide-drawer-meta" class="guide-drawer-meta"></p>
+                    </div>
+                </div>
+                <button id="guide-drawer-close" class="guide-drawer-close" type="button" aria-label="Close farming guide">
+                    <span aria-hidden="true">×</span>
+                    <kbd>Esc</kbd>
+                </button>
+            </div>
+            <div id="guide-drawer-body" class="guide-drawer-body"></div>
+        </aside>
         <button id="quick-search-fab" class="quick-search-fab" type="button" aria-label="Jump to item search" hidden>
             <span class="quick-search-fab-icon" aria-hidden="true">⌕</span>
             <span>Search</span>

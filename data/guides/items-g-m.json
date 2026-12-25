@@ -1,0 +1,884 @@
+{
+  "Garlic Press": {
+    "route_ids": [
+      "residential",
+      "commercial"
+    ]
+  },
+  "Gas Grenade": {
+    "traders": [
+      "Sold by Apollo (810 invertonlight=y, 6 per day)"
+    ]
+  },
+  "Gas Grenade Trap": {
+    "containers": [
+      "Skill: One Raider's Scraps"
+    ],
+    "notes": [
+      "Skill: Traveling Tinkerer (Allows to be crafted both in-round and in the workshop)"
+    ]
+  },
+  "Gas Mine": {
+    "notes": [
+      "Requires a learned Blueprint",
+      "Reward from quests"
+    ]
+  },
+  "Gas Mine Blueprint": {
+    "notes": [
+      "Research Station"
+    ]
+  },
+  "Geiger Counter": {
+    "containers": [
+      "Stella Montis",
+      "Riven Tides"
+    ],
+    "route_ids": [
+      "exodus"
+    ]
+  },
+  "Gentle Duck": {
+    "containers": [
+      "Found inside chimneys while Bird City is active"
+    ]
+  },
+  "Glitched ARC Circuitry": {
+    "enemies": [
+      "Erratic Wasp",
+      "Leaper",
+      "Pop",
+      "Snitch"
+    ],
+    "route_ids": [
+      "arc"
+    ]
+  },
+  "Glitched ARC Light Ring": {
+    "enemies": [
+      "Erratic Wasp"
+    ],
+    "route_ids": [
+      "arc"
+    ]
+  },
+  "Glitched ARC Phased Array": {
+    "enemies": [
+      "Erratic Wasp"
+    ],
+    "route_ids": [
+      "arc"
+    ]
+  },
+  "Glitched ARC Power Converter": {
+    "enemies": [
+      "Erratic Wasp",
+      "Fireball",
+      "Hornet",
+      "Pop"
+    ],
+    "route_ids": [
+      "arc"
+    ]
+  },
+  "Glitched ARC Transmitter": {
+    "enemies": [
+      "Erratic Wasp",
+      "Pop"
+    ],
+    "route_ids": [
+      "arc"
+    ]
+  },
+  "Grappling Hook": {
+    "notes": [
+      "Requires a learned Blueprint",
+      "Reward from quests",
+      "Projects"
+    ]
+  },
+  "Grappling Hook Blueprint": {
+    "notes": [
+      "Research Station"
+    ]
+  },
+  "Great Mullein": {
+    "best_method": "Harvest wild plants in Nature zones or buy daily stock from Celeste",
+    "summary": "Signature medical herb needed for Herbal Bandages, quests, and projects. Quick to farm along quiet map edges where other raiders rarely linger.",
+    "tips": [
+      "Check flooded outskirts, Backpacks, and Wicker Baskets on Dam Battlegrounds and The Blue Gate.",
+      "Celeste sells 10 per day for 5 Assorted Seeds each—an effortless supplement during busy sessions.",
+      "Save spare Great Mullein rather than recycling it into just 1–2 Assorted Seeds."
+    ],
+    "recommended_recyclables": [],
+    "route_ids": [
+      "nature",
+      "medical"
+    ],
+    "containers": [
+      "Backpack",
+      "Wicker Basket"
+    ],
+    "traders": [
+      "Sold by Celeste (5 Assorted Seeds, 10 per day)"
+    ],
+    "curated": true
+  },
+  "Green Light Stick": {
+    "traders": [
+      "Sold by Shani"
+    ],
+    "notes": [
+      "Requires a learned Blueprint",
+      "Reward from quests"
+    ]
+  },
+  "Hairpin": {
+    "notes": [
+      "Quests: Hairpin I: Hairpin II: Hairpin III: Hairpin IV",
+      "Projects: Hairpin I: Hairpin II: Hairpin III: Hairpin IV"
+    ]
+  },
+  "Hand Drill": {
+    "route_ids": [
+      "mechanical",
+      "industrial"
+    ]
+  },
+  "Harmonica": {
+    "route_ids": [
+      "residential"
+    ]
+  },
+  "Headphones": {
+    "route_ids": [
+      "residential",
+      "commercial"
+    ]
+  },
+  "Heavy Ammo": {
+    "containers": [
+      "Ammo Box",
+      "Raider Cache"
+    ],
+    "enemies": [
+      "ARC Reclaimer",
+      "Skulker",
+      "Sentinel"
+    ],
+    "traders": [
+      "Sold by Tian Wen"
+    ],
+    "notes": [
+      "Reward from quests"
+    ]
+  },
+  "Heavy Fuze Grenade": {
+    "traders": [
+      "Sold by Apollo (4,800 Coins, 3 per day)"
+    ],
+    "notes": [
+      "Reward from quests"
+    ]
+  },
+  "Heavy Gun Parts": {
+    "enemies": [
+      "Bombardier",
+      "Rocketeer"
+    ],
+    "traders": [
+      "Sold by Celeste (15 Assorted Seeds, 3 per day)"
+    ],
+    "notes": [
+      "Requires a learned Blueprint",
+      "Reward from quests"
+    ],
+    "route_ids": [
+      "security",
+      "raider"
+    ]
+  },
+  "Heavy Gun Parts Blueprint": {
+    "notes": [
+      "Research Station"
+    ]
+  },
+  "Heavy Shield": {
+    "traders": [
+      "Sold by Lance (16,500 Coins, 1 per day)"
+    ],
+    "notes": [
+      "Reward from quests",
+      "Projects"
+    ]
+  },
+  "Herbal Bandage": {
+    "best_method": "Craft from Great Mullein + Durable Cloth (or Fabric) at base",
+    "summary": "Reliable healing staple with two recipe paths. Keep a small stock of Great Mullein and Fabric/Durable Cloth on hand so you never run out between raids.",
+    "tips": [
+      "Farm Nature edges for Great Mullein and Residential drawers for Fabric.",
+      "Compare the two recipe options in the tree—use whichever cloth stock you have more of."
+    ],
+    "recommended_recyclables": [],
+    "route_ids": [
+      "nature",
+      "medical",
+      "residential"
+    ],
+    "traders": [
+      "Sold by Lance (2,700 invertonlight=y, 10 per day)"
+    ],
+    "curated": true
+  },
+  "Horizontal Grip": {
+    "notes": [
+      "Reward from quests",
+      "Projects"
+    ]
+  },
+  "Hornet Driver": {
+    "enemies": [
+      "Courier",
+      "Hornet"
+    ],
+    "route_ids": [
+      "arc"
+    ]
+  },
+  "Household Cleaner": {
+    "notes": [
+      "Reward from quests",
+      "Projects"
+    ],
+    "route_ids": [
+      "residential"
+    ]
+  },
+  "Hullcracker": {
+    "notes": [
+      "Requires a learned Blueprint",
+      "Quests: Hullcracker I: Hullcracker II: Hullcracker III: Hullcracker IV",
+      "Projects: Hullcracker I: Hullcracker II: Hullcracker III: Hullcracker IV"
+    ]
+  },
+  "Hullcracker Blueprint": {
+    "notes": [
+      "Research Station"
+    ]
+  },
+  "Humidifier": {
+    "containers": [
+      "Buried City",
+      "Guaranteed to appear in the Red Tower lockers."
+    ],
+    "route_ids": [
+      "residential"
+    ]
+  },
+  "Ice Cream Scooper": {
+    "route_ids": [
+      "commercial"
+    ]
+  },
+  "Il Toro": {
+    "best_method": "Unlock Il Toro Blueprint (Research Points + Shredder Gyro), then craft or loot Security cases",
+    "summary": "Hard-hitting pump-action shotgun. You will need the Il Toro Blueprint before crafting it, which makes farming Shredder Gyros and Research Points the main bottleneck.",
+    "tips": [
+      "Focus on farming Shredder Gyros from Shredders to complete the Il Toro Blueprint unlock.",
+      "Check Security outposts and locked rooms for a chance to extract one intact without crafting."
+    ],
+    "recommended_recyclables": [],
+    "route_ids": [
+      "security",
+      "arc"
+    ],
+    "traders": [
+      "Sold by Tian Wen (15,000 invertonlight=y, 3 per day)"
+    ],
+    "notes": [
+      "Requires a learned Blueprint",
+      "Quests: Il Toro I: Il Toro II: Il Toro III: Il Toro IV",
+      "Projects: Il Toro I: Il Toro II: Il Toro III: Il Toro IV"
+    ],
+    "curated": true
+  },
+  "Il Toro Blueprint": {
+    "notes": [
+      "Research Station",
+      "Trials reward"
+    ]
+  },
+  "Impure ARC Coolant": {
+    "enemies": [
+      "Baron Husk"
+    ],
+    "route_ids": [
+      "arc"
+    ]
+  },
+  "Industrial Battery": {
+    "containers": [
+      "Dam Battlegrounds > Hydroponic Dome Complex",
+      "Dam Battlegrounds > Power Generation Complex > shelves/carts",
+      "Car Hood"
+    ],
+    "notes": [
+      "Reward from quests",
+      "Projects"
+    ],
+    "route_ids": [
+      "industrial"
+    ]
+  },
+  "Industrial Charger": {
+    "route_ids": [
+      "industrial"
+    ]
+  },
+  "Industrial Magnet": {
+    "route_ids": [
+      "industrial"
+    ]
+  },
+  "Ion Sputter": {
+    "containers": [
+      "Stella Montis"
+    ],
+    "route_ids": [
+      "exodus"
+    ]
+  },
+  "Jolt Mine": {
+    "notes": [
+      "Requires a learned Blueprint",
+      "Reward from quests"
+    ]
+  },
+  "Jolt Mine Blueprint": {
+    "notes": [
+      "Research Station"
+    ]
+  },
+  "Jupiter": {
+    "notes": [
+      "Requires a learned Blueprint",
+      "Reward from quests",
+      "Projects"
+    ]
+  },
+  "Jupiter Blueprint": {
+    "containers": [
+      "Found inside the Harvester",
+      "Found inside the Queen's core"
+    ]
+  },
+  "Kettle": {
+    "traders": [
+      "Kettle I sold by Tian Wen (2,520 invertonlight=y)"
+    ],
+    "notes": [
+      "Quests: Kettle I: Kettle II: Kettle III: Kettle IV",
+      "Projects: Kettle I: Kettle II: Kettle III: Kettle IV"
+    ]
+  },
+  "Kinetic Converter": {
+    "notes": [
+      "Reward from quests",
+      "Projects"
+    ]
+  },
+  "Laboratory Reagents": {
+    "route_ids": [
+      "medical"
+    ]
+  },
+  "Lance's Mixtape (5th Edition)": {
+    "notes": [
+      "Reward from quests",
+      "Projects"
+    ],
+    "route_ids": [
+      "residential",
+      "commercial"
+    ]
+  },
+  "Laser Level": {
+    "route_ids": [
+      "mechanical",
+      "industrial"
+    ]
+  },
+  "Launcher Ammo": {
+    "enemies": [
+      "ARC Turbine",
+      "Bombardier",
+      "Bully",
+      "Rocketeer",
+      "Rocketeer Husk"
+    ],
+    "traders": [
+      "Sold by Tian Wen (4,500 Coins for 6 ammo, 90 ammo per day)"
+    ],
+    "notes": [
+      "Reward from quests",
+      "Projects"
+    ]
+  },
+  "Leaper Pulse Unit": {
+    "enemies": [
+      "Leaper"
+    ],
+    "notes": [
+      "Reward from quests",
+      "Projects"
+    ],
+    "route_ids": [
+      "arc"
+    ]
+  },
+  "Lemon": {
+    "containers": [
+      "Found inside Wicker Baskets"
+    ],
+    "notes": [
+      "Lemon Tree"
+    ],
+    "route_ids": [
+      "nature"
+    ]
+  },
+  "Li'l Smoke Grenade": {
+    "notes": [
+      "Reward from quests"
+    ]
+  },
+  "LiDAR Scanner": {
+    "notes": [
+      "Reward from quests",
+      "A Lay Of The Land"
+    ]
+  },
+  "Light Ammo": {
+    "containers": [
+      "Ammo Box",
+      "Raider Cache"
+    ],
+    "enemies": [
+      "ARC Reclaimer",
+      "Hydra",
+      "Turret",
+      "Wasp"
+    ],
+    "traders": [
+      "Sold by Tian Wen"
+    ],
+    "notes": [
+      "Reward from quests"
+    ]
+  },
+  "Light Bulb": {
+    "containers": [
+      "Dam Battlegrounds > Electrical Substation > Cars",
+      "Car Hood",
+      "Dam Battlegrounds > Generator Hall > Extraction Lift",
+      "The Blue Gate > Pilgrim's Peak > Loot containers",
+      "Industrial loot containers"
+    ],
+    "route_ids": [
+      "electrical"
+    ]
+  },
+  "Light Gun Parts": {
+    "traders": [
+      "Sold by Celeste (15 Assorted Seeds, 3 per day)"
+    ],
+    "notes": [
+      "Requires a learned Blueprint"
+    ],
+    "route_ids": [
+      "raider",
+      "security"
+    ]
+  },
+  "Light Gun Parts Blueprint": {
+    "notes": [
+      "Research Station"
+    ]
+  },
+  "Light Impact Grenade": {
+    "traders": [
+      "Sold by Apollo"
+    ],
+    "notes": [
+      "Reward from quests"
+    ]
+  },
+  "Light Shield": {
+    "traders": [
+      "Sold by Lance"
+    ],
+    "notes": [
+      "Reward from quests"
+    ]
+  },
+  "Looting Mk. 1": {
+    "traders": [
+      "Sold by Lance"
+    ]
+  },
+  "Looting Mk. 2": {
+    "traders": [
+      "Sold by Lance (6,000 invertonlight=y, 1 per day)"
+    ],
+    "notes": [
+      "Reward from quests"
+    ]
+  },
+  "Looting Mk. 3 (Cautious)": {
+    "traders": [
+      "Sold by Lance (15,000 Coins, 1 per day)"
+    ]
+  },
+  "Looting Mk. 3 (Safekeeper)": {
+    "notes": [
+      "Reward from quests",
+      "Projects"
+    ]
+  },
+  "Looting Mk. 3 (Safekeeper) Blueprint": {
+    "notes": [
+      "Research Station"
+    ]
+  },
+  "Looting Mk. 3 (Survivor)": {
+    "containers": [
+      "Black Crate"
+    ]
+  },
+  "Lure Grenade": {
+    "notes": [
+      "Requires a learned Blueprint",
+      "Reward from quests"
+    ]
+  },
+  "Lure Grenade Blueprint": {
+    "notes": [
+      "Research Station"
+    ]
+  },
+  "Lure Grenade Trap": {
+    "containers": [
+      "Skill: One Raider's Scraps"
+    ],
+    "notes": [
+      "Skill: Traveling Tinkerer (Allows to be crafted both in-round and in the workshop)",
+      "Reward from quests"
+    ]
+  },
+  "Magnet": {
+    "traders": [
+      "Sold by Celeste (6 Assorted Seeds, 10 per day)"
+    ],
+    "notes": [
+      "Reward from quests"
+    ],
+    "route_ids": [
+      "exodus"
+    ]
+  },
+  "Magnetic Accelerator": {
+    "enemies": [
+      "Matriarch",
+      "Queen"
+    ],
+    "notes": [
+      "Reward from quests"
+    ],
+    "route_ids": [
+      "exodus"
+    ]
+  },
+  "Magnetron": {
+    "containers": [
+      "Stella Montis"
+    ],
+    "notes": [
+      "Reward from quests"
+    ],
+    "route_ids": [
+      "exodus"
+    ]
+  },
+  "Major Aiva's Mementos": {
+    "notes": [
+      "The Major's Footlocker"
+    ]
+  },
+  "Major Aiva's Patch": {
+    "notes": [
+      "Echoes Of Victory Ridge"
+    ]
+  },
+  "Marano Market Business Card": {
+    "notes": [
+      "Line in the Sand"
+    ]
+  },
+  "Mask Fragment": {
+    "route_ids": [
+      "old-world"
+    ]
+  },
+  "Matriarch Reactor": {
+    "enemies": [
+      "Matriarch"
+    ],
+    "notes": [
+      "Reward from quests",
+      "Projects"
+    ],
+    "route_ids": [
+      "arc"
+    ]
+  },
+  "Mechanical Components": {
+    "best_method": "Craft at Refiner 1 (7 Metal Parts + 3 Rubber Parts) or loot Mechanical & heavy ARC drops",
+    "summary": "Workhorse refined material for weapons, repairs, and Gunsmith upgrades. Crafting from raw Metal and Rubber Parts is reliable, while heavy ARC kills drop them directly.",
+    "tips": [
+      "Refiner 1 converts excess Metal Parts and Rubber Parts into Mechanical Components with zero combat risk.",
+      "Hunting heavy ARC units (Bastion, Bombardier, Leaper, Shredder) drops intact Mechanical Components alongside rare cores.",
+      "Recycling Shredder Gyro yields 2 Mechanical Components each—even salvaging topside gives 2."
+    ],
+    "recommended_recyclables": [
+      "Shredder Gyro"
+    ],
+    "route_ids": [
+      "mechanical",
+      "arc",
+      "industrial"
+    ],
+    "enemies": [
+      "Bastion",
+      "Bombardier",
+      "Leaper",
+      "Shredder"
+    ],
+    "notes": [
+      "Reward from quests"
+    ],
+    "curated": true
+  },
+  "Medium Ammo": {
+    "containers": [
+      "Ammo Box",
+      "Raider Cache"
+    ],
+    "enemies": [
+      "ARC Reclaimer",
+      "Bastion",
+      "Hornet",
+      "Hydra"
+    ],
+    "traders": [
+      "Sold by Tian Wen"
+    ],
+    "notes": [
+      "Reward from quests"
+    ]
+  },
+  "Medium Gun Parts": {
+    "enemies": [
+      "Bastion",
+      "Sentinel"
+    ],
+    "traders": [
+      "Sold by Celeste (15 Assorted Seeds, 3 per day)"
+    ],
+    "notes": [
+      "Requires a learned Blueprint",
+      "Reward from quests"
+    ],
+    "route_ids": [
+      "raider",
+      "security"
+    ]
+  },
+  "Medium Gun Parts Blueprint": {
+    "notes": [
+      "Research Station"
+    ]
+  },
+  "Medium Shield": {
+    "containers": [
+      "Raider Cache"
+    ],
+    "traders": [
+      "Sold by Lance (6000 Coins, 3 per day)"
+    ],
+    "notes": [
+      "Reward from quests"
+    ]
+  },
+  "Metal Brackets": {
+    "route_ids": [
+      "mechanical",
+      "electrical"
+    ]
+  },
+  "Metal Parts": {
+    "best_method": "Scavenge Industrial & Mechanical containers, or recycle metal scrap in Speranza",
+    "summary": "The single most heavily used basic material in Crafty. You can collect it almost everywhere, but Industrial and Mechanical sweeps plus Speranza recycling fill stacks fastest.",
+    "tips": [
+      "Prioritize Metal Crates, Car Hoods, and Server Racks along your normal extraction path.",
+      "Scrappy passively brings back Metal Parts between raids—upgrade Scrappy early for steady free income.",
+      "Buy from Celeste if you are a handful short for Gunsmith 1 or Refiner 1."
+    ],
+    "recommended_recyclables": [
+      "ARC Performance Steel",
+      "Garlic Press",
+      "Rusted Tools"
+    ],
+    "route_ids": [
+      "industrial",
+      "mechanical",
+      "electrical",
+      "technological"
+    ],
+    "containers": [
+      "Metal Crate",
+      "Car Hood",
+      "Server Rack",
+      "Seed Vault"
+    ],
+    "traders": [
+      "Sold by Celeste"
+    ],
+    "notes": [
+      "Brought back by Scrappy",
+      "Reward from quests"
+    ],
+    "curated": true
+  },
+  "Microscope": {
+    "containers": [
+      "Stella Montis"
+    ],
+    "notes": [
+      "Reward from quests",
+      "Projects"
+    ],
+    "route_ids": [
+      "exodus"
+    ]
+  },
+  "Mini Centrifuge": {
+    "containers": [
+      "Stella Montis"
+    ],
+    "route_ids": [
+      "exodus"
+    ]
+  },
+  "Mini Pump": {
+    "route_ids": [
+      "technological",
+      "electrical"
+    ]
+  },
+  "Mod Components": {
+    "notes": [
+      "Reward from quests",
+      "Projects"
+    ],
+    "route_ids": [
+      "security"
+    ]
+  },
+  "Moisture Meter": {
+    "notes": [
+      "Unexpected Initiative"
+    ]
+  },
+  "Moss": {
+    "containers": [
+      "Found inside Wicker Baskets",
+      "Hydroponic Domes on Dam Battlegrounds"
+    ],
+    "traders": [
+      "Sold by Celeste (10 Assorted Seeds, 5 per day)"
+    ],
+    "route_ids": [
+      "nature"
+    ]
+  },
+  "Motor": {
+    "containers": [
+      "Dam Battlegrounds > Water Treatment",
+      "Car Hoods"
+    ],
+    "route_ids": [
+      "mechanical"
+    ]
+  },
+  "Mountaineer's Detector": {
+    "notes": [
+      "Reward from quests"
+    ]
+  },
+  "MRI Duck": {
+    "containers": [
+      "Found inside chimneys while Bird City is active"
+    ]
+  },
+  "Mushroom": {
+    "containers": [
+      "Found inside Wicker Baskets"
+    ],
+    "notes": [
+      "Dam Battlegrounds",
+      "Water Treatment Control: growing on pipes",
+      "Hydroponic Dome Complex: sandy shores surrounding + interior irrigation planters",
+      "Central Swamp Lift: growing on nearby trees",
+      "Wreckage: Near Baron Husk and fallen trees",
+      "Spaceport",
+      "East Container Yard: small hangar south of location + tree with guaranteed 3 mushrooms",
+      "Inside underground tunnels in center of map",
+      "Riven Tides",
+      "Dried Riverbed: growing on trees"
+    ],
+    "route_ids": [
+      "nature"
+    ]
+  },
+  "Music Album": {
+    "route_ids": [
+      "residential",
+      "commercial"
+    ]
+  },
+  "Music Box": {
+    "notes": [
+      "Reward from quests"
+    ],
+    "route_ids": [
+      "old-world",
+      "commercial",
+      "residential"
+    ]
+  },
+  "Muzzle Brake I": {
+    "traders": [
+      "Sold by Tian Wen (1,920 invertonlight=y, 5 per day)"
+    ]
+  },
+  "Muzzle Brake II": {
+    "notes": [
+      "Reward from quests"
+    ]
+  },
+  "Muzzle Brake II Blueprint": {
+    "notes": [
+      "Research Station"
+    ]
+  }
+}

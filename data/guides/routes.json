@@ -1,0 +1,433 @@
+{
+  "routes": [
+    {
+      "id": "industrial",
+      "loot_area": "Industrial",
+      "name": "Industrial Zones",
+      "risk": "Medium",
+      "maps": [
+        "Dam Battlegrounds",
+        "Spaceport",
+        "Stella Montis"
+      ],
+      "summary": "Warehouses, assembly floors, and freight depots packed with bulk crafting metals, cables, and heavy recyclables.",
+      "containers": [
+        "Metal Crate",
+        "Toolbox",
+        "Industrial Locker",
+        "Freight Container",
+        "Factory Shelving"
+      ],
+      "tips": [
+        "Sweep floor shelving and toolboxes first—they fill fast with basic materials and recyclables.",
+        "If bag space runs tight, salvage bulky recyclables topside only when you can afford the lower yield; carry high-value pieces back to Speranza."
+      ],
+      "icon_url": "https://arcraiders.wiki/w/images/thumb/e/ef/Icon_Industrial.png/96px-Icon_Industrial.png.webp",
+      "item_count": 21,
+      "featured_items": [
+        "Rubber Parts",
+        "Metal Parts",
+        "Steel Spring",
+        "Crude Explosives",
+        "Explosive Compound",
+        "Industrial Battery"
+      ]
+    },
+    {
+      "id": "mechanical",
+      "loot_area": "Mechanical",
+      "name": "Mechanical Areas",
+      "risk": "Medium",
+      "maps": [
+        "Dam Battlegrounds",
+        "Spaceport",
+        "The Blue Gate"
+      ],
+      "summary": "Garages, maintenance bays, and vehicle yards rich in metal scrap, components, rubber, and gun parts.",
+      "containers": [
+        "Car Hood",
+        "Metal Crate",
+        "Toolbox",
+        "Generator",
+        "Maintenance Locker"
+      ],
+      "tips": [
+        "Check open car hoods and maintenance bays along road edges for fast, low-traffic loops.",
+        "Mechanical recyclables yield strong returns back at Speranza for Weapon and Gunsmith upgrades."
+      ],
+      "icon_url": "https://arcraiders.wiki/w/images/thumb/0/02/Icon_Mechanical.png/96px-Icon_Mechanical.png.webp",
+      "item_count": 18,
+      "featured_items": [
+        "Mechanical Components",
+        "Rubber Parts",
+        "Metal Parts",
+        "Chemicals",
+        "Advanced Mechanical Components",
+        "Oil"
+      ]
+    },
+    {
+      "id": "electrical",
+      "loot_area": "Electrical",
+      "name": "Electrical Sectors",
+      "risk": "Medium",
+      "maps": [
+        "Dam Battlegrounds",
+        "Spaceport",
+        "Stella Montis"
+      ],
+      "summary": "Power plants, substations, and junction rooms offering wires, batteries, fuses, and circuit components.",
+      "containers": [
+        "Power Distribution Box",
+        "Generator Fuse Box",
+        "Server Rack",
+        "Breaker Panel",
+        "Electrical Crate"
+      ],
+      "tips": [
+        "Follow main conduit lines inside Dam Battlegrounds and Spaceport facilities to chain fuse boxes and junction panels.",
+        "Grab electrical recyclables whenever you have spare weight—they break down cleanly into Wires and advanced components."
+      ],
+      "icon_url": "https://arcraiders.wiki/w/images/thumb/6/6e/Icon_Electrical.png/96px-Icon_Electrical.png.webp",
+      "item_count": 16,
+      "featured_items": [
+        "Wires",
+        "Rubber Parts",
+        "Metal Parts",
+        "Advanced Electrical Components",
+        "Electrical Components",
+        "Battery"
+      ]
+    },
+    {
+      "id": "technological",
+      "loot_area": "Technological",
+      "name": "Technological Hubs",
+      "risk": "High",
+      "maps": [
+        "Spaceport",
+        "Stella Montis",
+        "Dam Battlegrounds"
+      ],
+      "summary": "Research labs, control towers, and server halls housing processors, sensors, optics, and high-tier tech parts.",
+      "containers": [
+        "Server Rack",
+        "Lab Console",
+        "Oscilloscope",
+        "Tech Crate",
+        "Data Terminal"
+      ],
+      "tips": [
+        "Control rooms and lab wings attract geared squads—clear corners and plan an exit before looting racks.",
+        "Many high-value tech recyclables double as quest or workshop items, so check Crafty before breaking them down."
+      ],
+      "icon_url": "https://arcraiders.wiki/w/images/thumb/8/8f/Icon_Technological.png/96px-Icon_Technological.png.webp",
+      "item_count": 13,
+      "featured_items": [
+        "Wires",
+        "Metal Parts",
+        "Plastic Parts",
+        "Processor",
+        "Sensors",
+        "Battery"
+      ]
+    },
+    {
+      "id": "residential",
+      "loot_area": "Residential",
+      "name": "Residential Sectors",
+      "risk": "Low",
+      "maps": [
+        "Buried City",
+        "The Blue Gate",
+        "Dam Battlegrounds"
+      ],
+      "summary": "Apartments, houses, and courtyards ideal for solo runs—stocked with cloth, household recyclables, trinkets, and upgrade finds.",
+      "containers": [
+        "Dresser",
+        "Desk Drawer",
+        "Kitchen Cabinet",
+        "Suitcase",
+        "Wardrobe"
+      ],
+      "tips": [
+        "Great for quiet solo or free-loadout runs: Buried City apartments pack dense drawers per room.",
+        "Watch for rare household items like Dog Collar and Alarm Clock before salvaging everything on the spot."
+      ],
+      "icon_url": "https://arcraiders.wiki/w/images/thumb/8/8e/Icon_Residential.png/96px-Icon_Residential.png.webp",
+      "item_count": 64,
+      "featured_items": [
+        "Chemicals",
+        "Plastic Parts",
+        "Duct Tape",
+        "Fabric",
+        "Rope",
+        "Household Cleaner"
+      ]
+    },
+    {
+      "id": "commercial",
+      "loot_area": "Commercial",
+      "name": "Commercial Districts",
+      "risk": "Medium",
+      "maps": [
+        "Buried City",
+        "Spaceport"
+      ],
+      "summary": "Shops, lobbies, and office blocks with broad mixed loot—cash-value trinkets, electronics, cloth, and everyday recyclables.",
+      "containers": [
+        "Cash Register",
+        "Office Desk",
+        "Filing Cabinet",
+        "Storage Shelf",
+        "Backroom Crate"
+      ],
+      "tips": [
+        "Backroom shelves and office desks often go unlooted after squads fight in the main plaza.",
+        "Sell excess trinkets for coins or recycle commercial electronics in Speranza for steady component income."
+      ],
+      "icon_url": "https://arcraiders.wiki/w/images/thumb/e/e3/Icon_Commercial.png/96px-Icon_Commercial.png.webp",
+      "item_count": 35,
+      "featured_items": [
+        "Plastic Parts",
+        "Duct Tape",
+        "Canister",
+        "Durable Cloth",
+        "Fabric",
+        "Rope"
+      ]
+    },
+    {
+      "id": "medical",
+      "loot_area": "Medical",
+      "name": "Medical Areas",
+      "risk": "High",
+      "maps": [
+        "Buried City",
+        "Stella Montis",
+        "Dam Battlegrounds"
+      ],
+      "summary": "Field hospitals, pharmacies, and clinics containing bandages, antiseptics, syringes, and regen chemicals.",
+      "containers": [
+        "Medical Bag",
+        "Medicine Cabinet",
+        "Med Crate",
+        "First Aid Box",
+        "Lab Shelf"
+      ],
+      "tips": [
+        "Pharmacies and hospitals are frequent PvP hotspots—approach with heals ready and rotate out quickly.",
+        "Even common medical recyclables convert into Chemicals and Fabric back in Speranza."
+      ],
+      "icon_url": "https://arcraiders.wiki/w/images/thumb/f/fc/Icon_Medical.png/96px-Icon_Medical.png.webp",
+      "item_count": 10,
+      "featured_items": [
+        "Chemicals",
+        "Antiseptic",
+        "Durable Cloth",
+        "Fabric",
+        "Syringe",
+        "Cracked Bioscanner"
+      ]
+    },
+    {
+      "id": "nature",
+      "loot_area": "Nature",
+      "name": "Nature & Wilderness",
+      "risk": "Low",
+      "maps": [
+        "Dam Battlegrounds",
+        "The Blue Gate",
+        "Buried City"
+      ],
+      "summary": "Outer greenery, marsh edges, and rural paths where wild plants, fibers, fruit, and Assorted Seeds can be harvested.",
+      "containers": [
+        "Wild Plant",
+        "Wicker Basket",
+        "Backpack",
+        "Supply Cache",
+        "Camp Crate"
+      ],
+      "tips": [
+        "Hug map perimeters and flooded lowlands on Dam Battlegrounds for low-contested plant harvesting loops.",
+        "Collect Assorted Seeds along the way to trade with Celeste for daily bottlenecks like Great Mullein or Wires."
+      ],
+      "icon_url": "https://arcraiders.wiki/w/images/thumb/5/54/Icon_Nature.png/96px-Icon_Nature.png.webp",
+      "item_count": 15,
+      "featured_items": [
+        "Great Mullein",
+        "Agave",
+        "Apricot",
+        "Assorted Seeds",
+        "Fossilized Lightning",
+        "Lemon"
+      ]
+    },
+    {
+      "id": "security",
+      "loot_area": "Security",
+      "name": "Security Outposts",
+      "risk": "High",
+      "maps": [
+        "Spaceport",
+        "Dam Battlegrounds",
+        "Stella Montis",
+        "The Blue Gate"
+      ],
+      "summary": "Checkpoints, armories, and locked rooms guarded by ARC or raiders—best source of ammo, weapon parts, and shields.",
+      "containers": [
+        "Weapon Case",
+        "Ammo Crate",
+        "Security Locker",
+        "Locked Room Cache",
+        "Guard Desk"
+      ],
+      "tips": [
+        "Bring room keys if you have them and scout active ARC patrols before breaching locked doors.",
+        "Expect heavy PvP contestation around key rooms; consider stashing priority weapon parts in a safe pocket."
+      ],
+      "icon_url": "https://arcraiders.wiki/w/images/thumb/4/43/Icon_Security.png/96px-Icon_Security.png.webp",
+      "item_count": 18,
+      "featured_items": [
+        "Mod Components",
+        "Simple Gun Parts",
+        "Crude Explosives",
+        "Heavy Gun Parts",
+        "Medium Gun Parts",
+        "Complex Gun Parts"
+      ]
+    },
+    {
+      "id": "arc",
+      "loot_area": "ARC",
+      "name": "ARC Wreckage & Units",
+      "risk": "High",
+      "maps": [
+        "Dam Battlegrounds",
+        "Buried City",
+        "Spaceport",
+        "The Blue Gate",
+        "Stella Montis"
+      ],
+      "summary": "Destroyed ARC drones, turrets, and heavy walkers drop powercells, alloys, gyros, and exclusive topside cores.",
+      "containers": [
+        "ARC Husk",
+        "Probe Wreck",
+        "Courier Pod",
+        "Destroyed Drone",
+        "Boss Core"
+      ],
+      "tips": [
+        "Heavy armor-penetrating weapons and explosives speed up kills on Bastions, Bombardiers, Leapers, and Shredders.",
+        "You can salvage high-tier ARC drops topside if overloaded, but carrying intact units to Speranza gives better yields."
+      ],
+      "icon_url": "https://arcraiders.wiki/w/images/thumb/9/96/Icon_ARC.png/96px-Icon_ARC.png.webp",
+      "item_count": 66,
+      "featured_items": [
+        "ARC Circuitry",
+        "Rusty ARC Steel",
+        "ARC Alloy",
+        "Hornet Driver",
+        "Advanced ARC Powercell",
+        "ARC Motion Core"
+      ]
+    },
+    {
+      "id": "exodus",
+      "loot_area": "Exodus",
+      "name": "Exodus Sites",
+      "risk": "High",
+      "maps": [
+        "Spaceport",
+        "Stella Montis"
+      ],
+      "summary": "Launch-era hangars, rocket pads, and orbital tech zones holding high-rarity Exodus modules and amplified materials.",
+      "containers": [
+        "Exodus Crate",
+        "Aerospace Locker",
+        "Hangar Case",
+        "Launch Console"
+      ],
+      "tips": [
+        "Exodus zones concentrate late-game crafting components—go in with solid shields and an extraction plan.",
+        "Check nearby maintenance side rooms for lower-risk Exodus crates missed by rushing squads."
+      ],
+      "icon_url": "https://arcraiders.wiki/w/images/thumb/b/b7/Icon_Exodus.png/96px-Icon_Exodus.png.webp",
+      "item_count": 24,
+      "featured_items": [
+        "Magnetic Accelerator",
+        "Magnet",
+        "Exodus Modules",
+        "Power Rod",
+        "Broken Guidance System",
+        "Microscope"
+      ]
+    },
+    {
+      "id": "old-world",
+      "loot_area": "Old World",
+      "name": "Old World Ruins",
+      "risk": "Medium",
+      "maps": [
+        "Buried City",
+        "The Blue Gate",
+        "Dam Battlegrounds"
+      ],
+      "summary": "Pre-collapse ruins and historic interiors yielding rare relics, mechanical curios, and high-value recyclables.",
+      "containers": [
+        "Old World Trunk",
+        "Display Case",
+        "Wooden Crate",
+        "Desk Drawer",
+        "Backroom Shelf"
+      ],
+      "tips": [
+        "Old World interiors reward thorough room sweeps—items often tuck into side shelves and upper alcoves.",
+        "Compare sell value vs. Speranza recycle output before parting with rare Old World finds."
+      ],
+      "icon_url": "https://arcraiders.wiki/w/images/thumb/e/eb/Icon_Old_World.png/96px-Icon_Old_World.png.webp",
+      "item_count": 19,
+      "featured_items": [
+        "Archive Desk Lamp",
+        "Breathtaking Snow Globe",
+        "Bureau Desk Lamp",
+        "Burnt-Out Candles",
+        "Colorful Shoes (Legendary)",
+        "Dead Flowers"
+      ]
+    },
+    {
+      "id": "raider",
+      "loot_area": "Raider",
+      "name": "Raider Caches",
+      "risk": "Medium",
+      "maps": [
+        "Dam Battlegrounds",
+        "Buried City",
+        "Spaceport",
+        "The Blue Gate",
+        "Stella Montis"
+      ],
+      "summary": "Hidden raider stashes, camp bags, and drop pods packed with practical survival gear, ammo, and field parts.",
+      "containers": [
+        "Raider Cache",
+        "Supply Bag",
+        "Duffel Bag",
+        "Camp Crate"
+      ],
+      "tips": [
+        "Listen for audio cues and watch off-trail rock ledges and ruins for tucked-away Raider Caches.",
+        "Ideal mid-run resupply stops when you need quick bandages, ammo, or spare crafting bits before extracting."
+      ],
+      "icon_url": "https://arcraiders.wiki/w/images/thumb/d/dd/Icon_Raider.png/96px-Icon_Raider.png.webp",
+      "item_count": 5,
+      "featured_items": [
+        "Simple Gun Parts",
+        "Heavy Gun Parts",
+        "Medium Gun Parts",
+        "Light Gun Parts",
+        "Raider Logbook"
+      ]
+    }
+  ]
+}
