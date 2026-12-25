@@ -1,6 +1,11 @@
 const searchWrap = document.querySelector(".search-wrap");
 const input = document.getElementById("item-search");
 const searchClear = document.getElementById("search-clear");
+const voiceSearchBtn = document.getElementById("voice-search-btn");
+const voiceStatus = document.getElementById("voice-status");
+const voiceStatusText = document.getElementById("voice-status-text");
+const voiceModeToggle = document.getElementById("voice-mode-toggle");
+const voiceStopBtn = document.getElementById("voice-stop-btn");
 const quickSearchFab = document.getElementById("quick-search-fab");
 const suggestions = document.getElementById("suggestions");
 const statusMessage = document.getElementById("status");
@@ -2291,6 +2296,11 @@ document.addEventListener("keydown", (event) => {
     if (activeEl && (["INPUT", "TEXTAREA", "SELECT"].includes(activeEl.tagName) || activeEl.isContentEditable)) {
         return;
     }
+    if (event.key === "Escape" && voiceDesiredActive) {
+        event.preventDefault();
+        stopVoiceSearch();
+        return;
+    }
     if (event.key === "/") {
         event.preventDefault();
         if (guideDrawerOpen) {
@@ -3422,6 +3432,355 @@ if (!("IntersectionObserver" in window)) {
         },
         { passive: true }
     );
+}
+
+const VOICE_MODE_KEY = "crafty.voiceMode.v1";
+const SpeechRecognitionCtor = window.SpeechRecognition || window.webkitSpeechRecognition || null;
+let voiceMode = loadVoiceMode();
+let voiceListening = false;
+let voiceDesiredActive = false;
+let voiceRecognition = null;
+let voiceRestartTimer = 0;
+let voiceHideTimer = 0;
+let lastVoiceCommandKey = "";
+let lastVoiceCommandAt = 0;
+
+function loadVoiceMode() {
+    try {
+        const stored = window.localStorage.getItem(VOICE_MODE_KEY);
+        if (stored === "one-shot" || stored === "hands-free") return stored;
+    } catch (error) {
+        // Ignore storage restrictions.
+    }
+    return "hands-free";
+}
+
+function saveVoiceMode(mode) {
+    try {
+        window.localStorage.setItem(VOICE_MODE_KEY, mode);
+    } catch (error) {
+        // Ignore storage restrictions.
+    }
+}
+
+function updateVoiceModeButton() {
+    if (!voiceModeToggle) return;
+    voiceModeToggle.textContent = voiceMode === "hands-free" ? "Hands-free" : "One-shot";
+    voiceModeToggle.setAttribute(
+        "aria-label",
+        voiceMode === "hands-free"
+            ? "Switch to one-shot voice mode"
+            : "Switch to continuous hands-free voice mode"
+    );
+}
+
+function setVoiceStatus(message, state = "listening", { autoHideMs = 0 } = {}) {
+    window.clearTimeout(voiceHideTimer);
+    if (!voiceStatus || !voiceStatusText) return;
+    voiceStatus.hidden = false;
+    voiceStatus.classList.toggle("is-listening", state === "listening");
+    voiceStatus.classList.toggle("is-confirmed", state === "confirmed");
+    voiceStatus.classList.toggle("is-error", state === "error");
+    voiceStatusText.textContent = message;
+    if (voiceStopBtn) {
+        voiceStopBtn.textContent = voiceDesiredActive ? "Stop" : "Close";
+    }
+    if (autoHideMs > 0) {
+        voiceHideTimer = window.setTimeout(() => {
+            if (!voiceDesiredActive && voiceStatus) {
+                voiceStatus.hidden = true;
+            }
+        }, autoHideMs);
+    }
+}
+
+function setVoiceButtonState(active) {
+    if (!voiceSearchBtn) return;
+    voiceSearchBtn.classList.toggle("is-listening", active);
+    voiceSearchBtn.setAttribute("aria-pressed", String(active));
+    voiceSearchBtn.setAttribute(
+        "aria-label",
+        active ? "Stop voice search" : "Start voice search"
+    );
+}
+
+function defaultListeningPrompt() {
+    return voiceMode === "hands-free"
+        ? "Listening… say any item name"
+        : "Listening… say an item name";
+}
+
+async function handleFinalVoiceAlternatives(alternatives) {
+    const voice = window.CraftyVoice;
+    if (!voice || !alternatives.length) return;
+    const isHandsFree = voiceMode === "hands-free";
+
+    let index;
+    try {
+        index = catalogIndex || await loadCatalog();
+    } catch (error) {
+        setVoiceStatus("Catalog unavailable for voice search.", "error", { autoHideMs: 4000 });
+        return;
+    }
+
+    const itemNames = [...index.items.keys()];
+    let sawQueryWithoutMatch = null;
+
+    for (const transcript of alternatives) {
+        const parsed = voice.parseVoiceCommand(transcript, { requireWakePhrase: false });
+        if (!parsed) continue;
+
+        if (parsed.action === "close-guide" || parsed.action === "view-zones" || parsed.action === "view-non-ingredients") {
+            const cmdKey = `${parsed.action}`;
+            const now = Date.now();
+            if (cmdKey === lastVoiceCommandKey && now - lastVoiceCommandAt < 1200) return;
+            lastVoiceCommandKey = cmdKey;
+            lastVoiceCommandAt = now;
+
+            if (parsed.action === "close-guide") {
+                closeGuideDrawer();
+                setVoiceStatus("Closed farming guide", "confirmed", { autoHideMs: 2200 });
+            } else if (parsed.action === "view-zones") {
+                showFarmingZonesView();
+                setVoiceStatus("Opened Farming zones", "confirmed", { autoHideMs: 2200 });
+            } else {
+                showNonIngredientsView();
+                setVoiceStatus("Opened Non-ingredients", "confirmed", { autoHideMs: 2200 });
+            }
+            if (!isHandsFree) stopVoiceSearch({ keepStatus: true });
+            return;
+        }
+
+        const matchedName = voice.resolveVoiceItem(
+            itemNames,
+            (variant, limit) => rankItems(index, variant, limit),
+            parsed.query,
+            { strict: true, allowScan: true }
+        );
+        if (matchedName) {
+            const cmdKey = `${parsed.action}:${matchedName}`;
+            const now = Date.now();
+            if (cmdKey === lastVoiceCommandKey && now - lastVoiceCommandAt < 1200) return;
+            lastVoiceCommandKey = cmdKey;
+            lastVoiceCommandAt = now;
+
+            if (parsed.action === "guide") {
+                await selectItem(matchedName, null, { keepGuideOpen: true });
+                setVoiceStatus(`Farming guide: ${matchedName}`, "confirmed", { autoHideMs: 2800 });
+            } else {
+                await selectItem(matchedName);
+                setVoiceStatus(`Loaded: ${matchedName}`, "confirmed", { autoHideMs: 2600 });
+            }
+            if (!isHandsFree) {
+                stopVoiceSearch({ keepStatus: true });
+            } else {
+                window.clearTimeout(voiceHideTimer);
+                voiceHideTimer = window.setTimeout(() => {
+                    if (voiceDesiredActive) setVoiceStatus(defaultListeningPrompt(), "listening");
+                }, 2400);
+            }
+            return;
+        }
+
+        if (!sawQueryWithoutMatch) {
+            sawQueryWithoutMatch = parsed.query;
+        }
+    }
+
+    if (!isHandsFree && sawQueryWithoutMatch) {
+        setVoiceStatus(`No item matched "${sawQueryWithoutMatch}"`, "error", { autoHideMs: 3600 });
+        stopVoiceSearch({ keepStatus: true });
+        return;
+    }
+
+    if (isHandsFree) {
+        window.clearTimeout(voiceHideTimer);
+        voiceHideTimer = window.setTimeout(() => {
+            if (voiceDesiredActive) setVoiceStatus(defaultListeningPrompt(), "listening");
+        }, 900);
+    }
+}
+
+function createVoiceRecognitionInstance() {
+    if (!SpeechRecognitionCtor) return null;
+    const recognition = new SpeechRecognitionCtor();
+    recognition.lang = "en-US";
+    recognition.interimResults = true;
+    recognition.maxAlternatives = 3;
+    recognition.continuous = voiceMode === "hands-free";
+
+    recognition.onstart = () => {
+        voiceListening = true;
+        setVoiceButtonState(true);
+        setVoiceStatus(defaultListeningPrompt(), "listening");
+    };
+
+    recognition.onresult = (event) => {
+        let interimText = "";
+        for (let i = event.resultIndex; i < event.results.length; i++) {
+            const result = event.results[i];
+            if (!result || !result.length) continue;
+            if (result.isFinal) {
+                const alternatives = [];
+                for (let j = 0; j < result.length; j++) {
+                    const text = (result[j] && result[j].transcript ? result[j].transcript : "").trim();
+                    if (text) alternatives.push(text);
+                }
+                if (alternatives.length) {
+                    handleFinalVoiceAlternatives(alternatives);
+                }
+            } else {
+                interimText += result[0].transcript || "";
+            }
+        }
+        const trimmedInterim = interimText.trim();
+        if (trimmedInterim) {
+            setVoiceStatus(`"${trimmedInterim}"`, "listening");
+        }
+    };
+
+    recognition.onerror = (event) => {
+        const code = event && event.error ? event.error : "unknown";
+        if (code === "aborted") return;
+        if (code === "no-speech") {
+            if (voiceMode === "one-shot") {
+                stopVoiceSearch({ keepStatus: true });
+                setVoiceStatus("No speech detected. Try again.", "error", { autoHideMs: 3200 });
+            }
+            return;
+        }
+        if (code === "not-allowed" || code === "service-not-allowed") {
+            voiceDesiredActive = false;
+            voiceListening = false;
+            setVoiceButtonState(false);
+            setVoiceStatus("Microphone access blocked. Allow mic permission in your browser.", "error", { autoHideMs: 6000 });
+            return;
+        }
+        if (code === "audio-capture") {
+            voiceDesiredActive = false;
+            voiceListening = false;
+            setVoiceButtonState(false);
+            setVoiceStatus("No microphone found. Check your audio input.", "error", { autoHideMs: 5000 });
+            return;
+        }
+        if (code === "network") {
+            voiceDesiredActive = false;
+            voiceListening = false;
+            setVoiceButtonState(false);
+            setVoiceStatus("Speech recognition needs a network connection in this browser.", "error", { autoHideMs: 5000 });
+            return;
+        }
+        setVoiceStatus(`Voice search error (${code}).`, "error", { autoHideMs: 4000 });
+    };
+
+    recognition.onend = () => {
+        voiceListening = false;
+        if (voiceDesiredActive && voiceMode === "hands-free") {
+            window.clearTimeout(voiceRestartTimer);
+            voiceRestartTimer = window.setTimeout(() => {
+                if (!voiceDesiredActive || voiceMode !== "hands-free") return;
+                try {
+                    voiceRecognition = createVoiceRecognitionInstance();
+                    if (voiceRecognition) voiceRecognition.start();
+                } catch (err) {
+                    voiceDesiredActive = false;
+                    setVoiceButtonState(false);
+                    setVoiceStatus("Voice search stopped. Click the mic to restart.", "error", { autoHideMs: 4000 });
+                }
+            }, 250);
+            return;
+        }
+        setVoiceButtonState(false);
+        if (!voiceDesiredActive && voiceStopBtn) {
+            voiceStopBtn.textContent = "Close";
+        }
+    };
+
+    return recognition;
+}
+
+function startVoiceSearch() {
+    if (!SpeechRecognitionCtor || !window.CraftyVoice) {
+        setVoiceStatus("Voice search requires Chrome, Edge, or Safari with Web Speech API support.", "error", { autoHideMs: 5500 });
+        return;
+    }
+    loadCatalog().catch(() => {});
+    window.clearTimeout(voiceRestartTimer);
+    window.clearTimeout(voiceHideTimer);
+    voiceDesiredActive = true;
+    setVoiceButtonState(true);
+    setVoiceStatus(defaultListeningPrompt(), "listening");
+
+    if (voiceRecognition) {
+        try {
+            voiceRecognition.abort();
+        } catch (err) {
+            // Ignore abort errors on idle instance.
+        }
+    }
+    voiceRecognition = createVoiceRecognitionInstance();
+    try {
+        voiceRecognition.start();
+    } catch (err) {
+        voiceDesiredActive = false;
+        voiceListening = false;
+        setVoiceButtonState(false);
+        setVoiceStatus("Couldn't start microphone. Try again.", "error", { autoHideMs: 4000 });
+    }
+}
+
+function stopVoiceSearch({ keepStatus = false } = {}) {
+    window.clearTimeout(voiceRestartTimer);
+    voiceDesiredActive = false;
+    voiceListening = false;
+    setVoiceButtonState(false);
+    if (voiceRecognition) {
+        try {
+            voiceRecognition.stop();
+        } catch (err) {
+            // Ignore stop errors if already stopped.
+        }
+        voiceRecognition = null;
+    }
+    if (keepStatus) {
+        if (voiceStopBtn) voiceStopBtn.textContent = "Close";
+    } else if (voiceStatus) {
+        window.clearTimeout(voiceHideTimer);
+        voiceStatus.hidden = true;
+    }
+}
+
+if (voiceSearchBtn) {
+    if (!SpeechRecognitionCtor) {
+        voiceSearchBtn.classList.add("is-unsupported");
+        voiceSearchBtn.title = "Voice search isn't supported in this browser (try Chrome, Edge, or Safari)";
+    }
+    voiceSearchBtn.addEventListener("click", (event) => {
+        event.stopPropagation();
+        if (voiceDesiredActive) {
+            stopVoiceSearch();
+        } else {
+            startVoiceSearch();
+        }
+    });
+}
+if (voiceModeToggle) {
+    updateVoiceModeButton();
+    voiceModeToggle.addEventListener("click", (event) => {
+        event.stopPropagation();
+        voiceMode = voiceMode === "hands-free" ? "one-shot" : "hands-free";
+        saveVoiceMode(voiceMode);
+        updateVoiceModeButton();
+        if (voiceDesiredActive) {
+            startVoiceSearch();
+        }
+    });
+}
+if (voiceStopBtn) {
+    voiceStopBtn.addEventListener("click", (event) => {
+        event.stopPropagation();
+        stopVoiceSearch();
+    });
 }
 
 document.querySelectorAll(".starter-item").forEach((button) => {

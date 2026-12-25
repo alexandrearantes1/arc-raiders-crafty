@@ -16,6 +16,7 @@ GUIDE_FILENAME_RE = re.compile(r"^[a-z0-9-]+\.json$")
 STATIC_FILES = {
     "/static/app.css": ROOT / "static" / "app.css",
     "/static/app.js": ROOT / "static" / "app.js",
+    "/static/voice.js": ROOT / "static" / "voice.js",
     "/static/field-background.svg": ROOT / "static" / "field-background.svg",
     "/static/icons.svg": ROOT / "static" / "icons.svg",
     "/data/catalog.json": CATALOG_PATH,

@@ -304,11 +304,20 @@ class ItemSearchTests(unittest.TestCase):
                 )
                 self.assertGreaterEqual(len(tree_payload["farming"]["recycled_from"]), 3)
 
-            for guide_path in ("/data/guides/routes.json", "/data/guides/items-t-z.json", "/api/farming-routes"):
+            for guide_path in (
+                "/static/voice.js",
+                "/data/guides/routes.json",
+                "/data/guides/items-t-z.json",
+                "/api/farming-routes",
+            ):
                 with urllib.request.urlopen(f"{base}{guide_path}", timeout=5) as resp:
                     self.assertEqual(resp.status, 200)
-                    payload = json.loads(resp.read().decode("utf-8"))
-                    self.assertIsInstance(payload, dict)
+                    body = resp.read().decode("utf-8")
+                    if guide_path.endswith(".json") or guide_path.startswith("/api/"):
+                        payload = json.loads(body)
+                        self.assertIsInstance(payload, dict)
+                    else:
+                        self.assertIn("CraftyVoice", body)
 
             for bad_path in (
                 "/data/guides/../catalog.json",
